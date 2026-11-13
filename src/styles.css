@@ -259,8 +259,23 @@ a:hover .arrow {
   border-style: dashed;
   background: rgba(255, 255, 255, 0.015);
   pointer-events: none;
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+}
+
+.section-framed-wireframe {
+  position: fixed;
+  border-width: 1.5px;
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.015);
+  pointer-events: none;
+  z-index: 45;
+  transition: top 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+              left 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+              width 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+              height 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.4s ease,
+              opacity 0.4s ease;
 }
 
 /* 4 Tiny 6x6px Corner Squares (Figma Selection Nodes) */

@@ -8,7 +8,7 @@ const PROJECTS = [
     title: '3D Gesture Particle Universe',
     subtitle: 'JARVIS ENGINE / WEBGL EXPERIENCE',
     description:
-      'A 40,000+ particle WebGL universe controlled via dual-hand 21-point MediaPipe computer vision. Features 3D Heart geometry morphing, Supernova radial shockwaves, Deflector Shield, and real-time Elastic physics at 60 FPS.',
+      '40,000+ particle WebGL universe controlled via dual-hand 21-point MediaPipe computer vision with 3D Heart geometry morphing.',
     highlights: [
       { tag: 'WebGL.GPU', text: '40,000+ particles simulated at 60+ FPS' },
       { tag: 'MediaPipe.CV', text: 'Dual-hand 21-point real-time hand tracking' },
@@ -25,7 +25,7 @@ const PROJECTS = [
     title: 'Agentic AI Command Center',
     subtitle: 'AUTONOMOUS SYSTEMS / MULTI-AGENT UI',
     description:
-      'Autonomous multi-agent command interface, neural task router, and real-time AI workflow orchestrator built with a futuristic cyber-HUD terminal aesthetic.',
+      'Autonomous multi-agent command interface, neural task router, and real-time AI workflow orchestrator.',
     highlights: [
       { tag: 'Agent.Router', text: 'Autonomous multi-agent workflow orchestration' },
       { tag: 'Neural.Graph', text: 'Real-time task distribution & memory buffer' },
@@ -76,7 +76,7 @@ const PROJECTS = [
     title: 'NeoCalc Pro',
     subtitle: 'PRECISION TOOLS / FRONT-END ENGINEERING',
     description:
-      'Next-generation precision utility and scientific calculation engine featuring a sleek cyber-interface and instant keyboard-driven responsiveness.',
+      'Next-generation precision utility and scientific calculation engine featuring a sleek cyber-interface and instant keyboard responsiveness.',
     highlights: [
       { tag: 'Engine.v2', text: 'Instant keyboard-driven expression evaluation' },
       { tag: 'Scientific', text: 'Trigonometry, calculus waves & memory buffers' },
@@ -170,82 +170,140 @@ function Arrow({ diagonal = false }) {
   return <span className="arrow" aria-hidden="true">{diagonal ? '↗' : '→'}</span>;
 }
 
-// 4-Stage Drag-to-Build Wireframe Assembly + Post-Build Clean Smart Inspector Layer
+const SECTION_TARGETS = [
+  { id: 'top', label: 'HERO // AI ARCHITECT CANVAS', agentName: 'Claude', status: 'telemetry verified' },
+  { id: 'work', label: '01 // SELECTED BUILDS MATRIX', agentName: 'Three.js', status: 'WebGL 60fps verified' },
+  { id: 'archive', label: '02 // GITHUB VAULT ARCHIVE', agentName: 'LangGraph', status: 'vault sync active' },
+  { id: 'arsenal', label: '03 // ENGINEERING ARSENAL', agentName: 'Cursor', status: 'stack audited' },
+  { id: 'contact', label: '04 // OPEN CHANNEL TERMINAL', agentName: 'Gemini', status: 'channel ready' }
+];
+
+// 4-Stage Drag-to-Build Wireframe Assembly + Smooth Section Inspector Layer
 function AgentAssemblyAndInspectorOverlay({ active, buildStep, buildProgress }) {
-  const [inspections, setInspections] = useState([]);
+  const [activeSectionId, setActiveSectionId] = useState('top');
+  const [sectionBox, setSectionBox] = useState(null);
+  const activeIdRef = useRef('top');
 
   useEffect(() => {
-    if (!active) {
-      setInspections([]);
+    activeIdRef.current = activeSectionId;
+  }, [activeSectionId]);
+
+  // Clean Section IntersectionObserver with threshold: 0.35 (never jumping on fast scrolls)
+  useEffect(() => {
+    if (!active || buildStep < 4) {
+      setSectionBox(null);
       return;
     }
 
-    if (buildStep < 4) {
-      setInspections([]);
-      return;
-    }
+    if (!('IntersectionObserver' in window)) return;
 
-    const updateInspections = () => {
-      const allElements = Array.from(document.querySelectorAll('[data-agent-target]'));
-      const visible = allElements
-        .map(el => ({ el, rect: el.getBoundingClientRect(), label: el.getAttribute('data-agent-target') }))
-        .filter(item => {
-          const r = item.rect;
-          // Filter out portrait & portfolio background to guarantee zero occlusion of face or hero titles
-          const lbl = (item.label || '').toLowerCase();
-          if (lbl.includes('portrait') || lbl.includes('portfolio')) return false;
-          return r.bottom > 90 && r.top < window.innerHeight - 90 && r.width > 20 && r.height > 20;
-        });
+    const observer = new IntersectionObserver(
+      entries => {
+        const framed = entries.filter(e => e.isIntersecting && e.intersectionRatio >= 0.35);
+        if (framed.length > 0) {
+          framed.sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+          const topEntry = framed[0];
+          if (topEntry.target && topEntry.target.id) {
+            setActiveSectionId(topEntry.target.id);
+          }
+        }
+      },
+      {
+        threshold: [0.35, 0.5, 0.75]
+      }
+    );
 
-      if (!visible.length) {
-        setInspections([]);
+    SECTION_TARGETS.forEach(s => {
+      const el = document.getElementById(s.id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, [active, buildStep]);
+
+  // Smooth position updates on scroll / resize locked to framed section
+  useEffect(() => {
+    if (!active || buildStep < 4) return;
+
+    let rafId = null;
+    const updatePosition = () => {
+      const currentId = activeIdRef.current;
+      const el = document.getElementById(currentId);
+      if (!el) return;
+
+      const r = el.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      // If the section is scrolled completely offscreen, don't show
+      if (r.bottom < 50 || r.top > vh - 50) {
+        setSectionBox(null);
         return;
       }
 
-      // Pick up to 2 distinct visible targets
-      const shuffled = [...visible].sort(() => 0.5 - Math.random());
-      const chosen = shuffled.slice(0, Math.min(2, shuffled.length));
-      const pool = [...AGENTS].sort(() => 0.5 - Math.random());
+      const secMeta = SECTION_TARGETS.find(s => s.id === currentId) || SECTION_TARGETS[0];
+      const agent = AGENTS.find(a => a.name === secMeta.agentName) || AGENTS[0];
 
-      const next = chosen.map((item, idx) => {
-        const agent = pool[idx % pool.length];
-        const r = item.rect;
+      // Safe screen boundaries requested: strictly clamped between 32vw and 88vw
+      const minX = vw * 0.32;
+      const maxX = Math.min(vw * 0.88, vw - 220);
 
-        // Position strictly outside component bounds
-        let cx = r.right + 12;
-        let cy = r.bottom + 8;
+      let targetX;
+      let targetY;
 
-        if (cx > window.innerWidth - 220) {
-          cx = r.left - 180;
+      if (currentId === 'top') {
+        // In Hero: park safely in outer right margin beside telemetry counters,
+        // strictly avoiding Wastav's face and left bio
+        targetX = Math.max(minX, Math.min(maxX, vw * 0.82));
+        targetY = Math.max(90, Math.min(vh - 90, vh * 0.82));
+      } else {
+        // In content sections: park at top-right corner of the section container
+        targetX = Math.max(minX, Math.min(maxX, r.right - 220));
+        targetY = Math.max(90, Math.min(vh - 90, r.top + 50));
+      }
+
+      // Smooth section bounding frame (for content sections only, keep Hero 100% clean)
+      const boxTop = Math.max(70, Math.min(vh - 120, r.top));
+      const boxBottom = Math.min(vh - 60, r.bottom);
+      const boxHeight = Math.max(100, boxBottom - boxTop);
+      const boxLeft = Math.max(vw * 0.04, r.left);
+      const boxWidth = Math.min(vw * 0.92, r.width);
+
+      setSectionBox({
+        id: currentId,
+        label: secMeta.label,
+        agent,
+        status: secMeta.status,
+        showWireframe: currentId !== 'top',
+        box: {
+          top: boxTop,
+          left: boxLeft,
+          width: boxWidth,
+          height: boxHeight
+        },
+        cursor: {
+          x: targetX,
+          y: targetY
         }
-
-        // Strict clamp to safe screen bounds:
-        // left: 32px to (100vw - 220px)
-        // top: 90px to (100vh - 90px)
-        cx = Math.max(32, Math.min(window.innerWidth - 220, cx));
-        cy = Math.max(90, Math.min(window.innerHeight - 90, cy));
-
-        return {
-          id: `${item.label}-${idx}`,
-          agent,
-          cursor: { x: cx, y: cy }
-        };
       });
-
-      setInspections(next);
     };
 
-    updateInspections();
-    const interval = setInterval(updateInspections, 2200);
-    window.addEventListener('scroll', updateInspections, { passive: true });
-    window.addEventListener('resize', updateInspections);
+    updatePosition();
+
+    const handleScrollOrResize = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updatePosition);
+    };
+
+    window.addEventListener('scroll', handleScrollOrResize, { passive: true });
+    window.addEventListener('resize', handleScrollOrResize);
 
     return () => {
-      clearInterval(interval);
-      window.removeEventListener('scroll', updateInspections);
-      window.removeEventListener('resize', updateInspections);
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', handleScrollOrResize);
+      window.removeEventListener('resize', handleScrollOrResize);
     };
-  }, [active, buildStep]);
+  }, [active, buildStep, activeSectionId]);
 
   if (!active) return null;
 
@@ -480,42 +538,73 @@ function AgentAssemblyAndInspectorOverlay({ active, buildStep, buildProgress }) 
       )}
 
       {/* =========================================================================
-          STAGE 4 (After 3.2s): Smart Inspector Agent Cursors (CLEAN UI - ZERO WIREFRAME CUTS)
-          All dashed bounding boxes and dimension labels are completely hidden (opacity: 0)
+          STAGE 4 (After 3.2s): Smooth Post-Assembly Inspector
+          Locked onto framed sections via IntersectionObserver (threshold: 0.35)
+          Strictly clamped within safe boundaries (left: 32vw to 88vw)
           ========================================================================= */}
-      {buildStep >= 4 &&
-        inspections.map(item => {
-          const { id, agent, cursor } = item;
-          return (
+      {buildStep >= 4 && sectionBox && (
+        <>
+          {/* Subtle Section Bounding Frame (shown only on framed content sections) */}
+          {sectionBox.showWireframe && (
             <div
-              key={id}
-              className="inspected-agent-cursor"
+              className="agent-wireframe-rect section-framed-wireframe"
               style={{
-                transform: `translate3d(${cursor.x}px, ${cursor.y}px, 0)`,
-                '--agent-color': agent.color,
-                '--agent-text': agent.textColor
+                top: `${sectionBox.box.top}px`,
+                left: `${sectionBox.box.left}px`,
+                width: `${sectionBox.box.width}px`,
+                height: `${sectionBox.box.height}px`,
+                borderColor: sectionBox.agent.color
               }}
             >
-              <svg className="cursor-pointer-svg" width="16" height="20" viewBox="0 0 16 20" fill="none">
-                <path
-                  d="M1 1L15 8.5L7.8 10.8L5 18.5L1 1Z"
-                  fill={agent.color}
-                  stroke="#070709"
-                  strokeWidth="1.5"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <div className="cursor-pill-group">
-                <span className="agent-tag" style={{ background: agent.color, color: agent.textColor }}>
-                  <strong>{agent.name}</strong>
-                </span>
-                <span className="agent-status-tag" style={{ borderColor: agent.color }}>
-                  {agent.defaultStatus}
-                </span>
+              <span className="corner-sq sq-tl" style={{ borderColor: sectionBox.agent.color }} />
+              <span className="corner-sq sq-tr" style={{ borderColor: sectionBox.agent.color }} />
+              <span className="corner-sq sq-bl" style={{ borderColor: sectionBox.agent.color }} />
+              <span className="corner-sq sq-br" style={{ borderColor: sectionBox.agent.color }} />
+
+              <div
+                className="wireframe-dimension-badge"
+                style={{ background: sectionBox.agent.color, color: sectionBox.agent.textColor }}
+              >
+                <span>{sectionBox.label}</span>
+                <small>
+                  ({Math.round(sectionBox.box.width)} × {Math.round(sectionBox.box.height)})
+                </small>
               </div>
             </div>
-          );
-        })}
+          )}
+
+          {/* Smooth Clamped AI Cursor */}
+          <div
+            className="inspected-agent-cursor"
+            style={{
+              transform: `translate3d(${sectionBox.cursor.x}px, ${sectionBox.cursor.y}px, 0)`,
+              '--agent-color': sectionBox.agent.color,
+              '--agent-text': sectionBox.agent.textColor
+            }}
+          >
+            <svg className="cursor-pointer-svg" width="16" height="20" viewBox="0 0 16 20" fill="none">
+              <path
+                d="M1 1L15 8.5L7.8 10.8L5 18.5L1 1Z"
+                fill={sectionBox.agent.color}
+                stroke="#070709"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <div className="cursor-pill-group">
+              <span
+                className="agent-tag"
+                style={{ background: sectionBox.agent.color, color: sectionBox.agent.textColor }}
+              >
+                <strong>{sectionBox.agent.name}</strong>
+              </span>
+              <span className="agent-status-tag" style={{ borderColor: sectionBox.agent.color }}>
+                {sectionBox.status}
+              </span>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -809,7 +898,7 @@ function ProjectCard({ project, index, githubUrl, isUnlocked }) {
           }
         });
       },
-      { rootMargin: '250px' }
+      { rootMargin: '100px', threshold: 0.1 }
     );
 
     observer.observe(el);
