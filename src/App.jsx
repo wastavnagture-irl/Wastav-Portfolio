@@ -1,5 +1,39 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Home,
+  Layers,
+  BarChart3,
+  Code2,
+  FileText,
+  Download,
+  ExternalLink,
+  Sparkles,
+  Cpu,
+  Terminal,
+  Activity,
+  CheckCircle2,
+  GraduationCap
+} from 'lucide-react';
 import { GITHUB_URL, GITHUB_USER, INSTAGRAM_HANDLE, INSTAGRAM_URL, LINKEDIN_URL } from './config';
+
+function GithubIcon({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
+    </svg>
+  );
+}
+
+function LinkedinIcon({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+      <rect x="2" y="9" width="4" height="12" />
+      <circle cx="4" cy="4" r="2" />
+    </svg>
+  );
+}
 
 const PROJECTS = [
   {
@@ -170,11 +204,157 @@ function Arrow({ diagonal = false }) {
   return <span className="arrow" aria-hidden="true">{diagonal ? '↗' : '→'}</span>;
 }
 
+// Dashboard V22 Floating Left Vertical Glass Dock
+const DOCK_ITEMS = [
+  { id: 'home', label: 'Home // 2.5D Hero', icon: Home, href: '#top' },
+  { id: 'projects', label: 'Projects // Bento Hub', icon: Layers, href: '#work' },
+  { id: 'stats', label: 'Stats // 40K+ Telemetry', icon: BarChart3, href: '#stats' },
+  { id: 'vault', label: 'Vault // GitHub Archive', icon: Code2, href: '#archive' },
+  {
+    id: 'resume',
+    label: 'Resume // ATS PDF ↓',
+    icon: FileText,
+    href: '/Wastav_Nagture_Resume.pdf',
+    isDownload: true
+  }
+];
+
+function FloatingGlassDock({ activeSection, onNavigate }) {
+  const [hoveredItem, setHoveredItem] = useState(null);
+
+  return (
+    <aside className="dashboard-v22-dock" aria-label="Spatial Workspace Dock">
+      <div className="dock-pill-container">
+        {/* Top subtle brand node / status indicator */}
+        <div className="dock-brand-node" title="Wastav Nagture · Spatial OS V22">
+          <span className="dock-status-dot" />
+        </div>
+
+        <div className="dock-divider" />
+
+        {/* Navigation Item Buttons */}
+        <nav className="dock-nav-items">
+          {DOCK_ITEMS.map(item => {
+            const Icon = item.icon;
+            const isActive = activeSection === item.id;
+            const isHovered = hoveredItem === item.id;
+
+            if (item.isDownload) {
+              return (
+                <div
+                  key={item.id}
+                  className="dock-item-wrapper"
+                  onMouseEnter={() => setHoveredItem(item.id)}
+                  onMouseLeave={() => setHoveredItem(null)}
+                >
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    download="Wastav_Nagture_Resume.pdf"
+                    className="dock-btn dock-resume-btn"
+                    aria-label={item.label}
+                    title="Download Official ATS Resume"
+                  >
+                    <Icon size={19} className="dock-icon" />
+                    <span className="dock-dl-badge">↓</span>
+                  </a>
+
+                  {/* Tooltip on Hover */}
+                  <AnimatePresence>
+                    {isHovered && (
+                      <motion.div
+                        className="dock-tooltip"
+                        initial={{ opacity: 0, x: -8, scale: 0.95 }}
+                        animate={{ opacity: 1, x: 0, scale: 1 }}
+                        exit={{ opacity: 0, x: -8, scale: 0.95 }}
+                        transition={{ duration: 0.15 }}
+                      >
+                        <span>{item.label}</span>
+                        <small>ONE-CLICK PDF</small>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            }
+
+            return (
+              <div
+                key={item.id}
+                className="dock-item-wrapper"
+                onMouseEnter={() => setHoveredItem(item.id)}
+                onMouseLeave={() => setHoveredItem(null)}
+              >
+                <button
+                  type="button"
+                  onClick={() => onNavigate(item.id, item.href)}
+                  className={`dock-btn ${isActive ? 'is-active' : ''}`}
+                  aria-label={item.label}
+                >
+                  {/* Framer Motion Sliding Active Pill */}
+                  {isActive && (
+                    <motion.span
+                      layoutId="activeDockPill"
+                      className="dock-active-glow"
+                      transition={{ type: 'spring', stiffness: 350, damping: 28 }}
+                    />
+                  )}
+                  <Icon size={19} className="dock-icon" />
+                </button>
+
+                {/* Tooltip on Hover */}
+                <AnimatePresence>
+                  {isHovered && (
+                    <motion.div
+                      className="dock-tooltip"
+                      initial={{ opacity: 0, x: -8, scale: 0.95 }}
+                      animate={{ opacity: 1, x: 0, scale: 1 }}
+                      exit={{ opacity: 0, x: -8, scale: 0.95 }}
+                      transition={{ duration: 0.15 }}
+                    >
+                      <span>{item.label}</span>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </nav>
+
+        <div className="dock-divider" />
+
+        {/* Quick Social Nodes */}
+        <div className="dock-social-nodes">
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="dock-mini-link"
+            title="GitHub Profile"
+          >
+            <GithubIcon size={14} />
+          </a>
+          <a
+            href={LINKEDIN_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="dock-mini-link"
+            title="LinkedIn Profile"
+          >
+            <LinkedinIcon size={14} />
+          </a>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
 const SECTION_TARGETS = [
   { id: 'top', label: 'HERO // AI ARCHITECT CANVAS', agentName: 'Claude', status: 'telemetry verified' },
   { id: 'work', label: '01 // SELECTED BUILDS MATRIX', agentName: 'Three.js', status: 'WebGL 60fps verified' },
+  { id: 'stats', label: '03 // DEVELOPER STATS & PROFILE', agentName: 'Cursor', status: 'stack audited' },
   { id: 'archive', label: '02 // GITHUB VAULT ARCHIVE', agentName: 'LangGraph', status: 'vault sync active' },
-  { id: 'arsenal', label: '03 // ENGINEERING ARSENAL', agentName: 'Cursor', status: 'stack audited' },
   { id: 'contact', label: '04 // OPEN CHANNEL TERMINAL', agentName: 'Gemini', status: 'channel ready' }
 ];
 
@@ -906,10 +1086,12 @@ function ProjectCard({ project, index, githubUrl, isUnlocked }) {
   }, []);
 
   return (
-    <article
+    <motion.article
       ref={cardRef}
       className={`project-card ${isUnlocked ? 'is-unlocked' : ''}`}
       id={`project-${project.number}`}
+      whileHover={{ y: -6 }}
+      transition={{ type: 'spring', stiffness: 300, damping: 24 }}
     >
       {/* Corner Crosshairs */}
       <span className="card-cross cross-tl">+</span>
@@ -1015,7 +1197,7 @@ function ProjectCard({ project, index, githubUrl, isUnlocked }) {
           📂 VIEW GITHUB SOURCE &amp; FILES <Arrow diagonal />
         </a>
       </div>
-    </article>
+    </motion.article>
   );
 }
 
@@ -1416,8 +1598,50 @@ function App() {
     return () => observer.disconnect();
   }, []);
 
+  const [activeDockTab, setActiveDockTab] = useState('home');
+
+  const handleDockNavigate = (id, href) => {
+    setActiveDockTab(id);
+    const targetEl = document.querySelector(href);
+    if (targetEl) {
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  // Sync active dock pill with scroll position
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(
+      entries => {
+        const visible = entries.filter(e => e.isIntersecting && e.intersectionRatio >= 0.25);
+        if (visible.length > 0) {
+          visible.sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+          const topId = visible[0].target.id;
+          if (topId === 'top') setActiveDockTab('home');
+          else if (topId === 'work') setActiveDockTab('projects');
+          else if (topId === 'stats' || topId === 'arsenal') setActiveDockTab('stats');
+          else if (topId === 'archive') setActiveDockTab('vault');
+        }
+      },
+      { threshold: [0.25, 0.5, 0.75] }
+    );
+
+    ['top', 'work', 'stats', 'archive'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div className="site-shell">
+      {/* Dashboard V22 Floating Left Vertical Glass Dock */}
+      <FloatingGlassDock
+        activeSection={activeDockTab}
+        onNavigate={handleDockNavigate}
+      />
+
       {/* 4-Stage Drag-to-Build Wireframe Assembly + Continuous Smart Inspector Layer */}
       <AgentAssemblyAndInspectorOverlay
         active={agentsOn}
@@ -1444,8 +1668,19 @@ function App() {
           <a href="#archive">
             GITHUB VAULT <i>02</i>
           </a>
-          <a href="#arsenal">
-            SKILLS <i>03</i>
+          <a href="#stats">
+            STATS &amp; SKILLS <i>03</i>
+          </a>
+          <a
+            className="nav-resume-pill"
+            href="/Wastav_Nagture_Resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            download="Wastav_Nagture_Resume.pdf"
+            title="Download Official ATS Resume"
+          >
+            <FileText size={12} />
+            <span>RESUME ↓</span>
           </a>
           <a className="nav-external" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
             LINKEDIN ↗
@@ -1455,6 +1690,16 @@ function App() {
           </a>
         </nav>
         <div className="nav-social-quick">
+          <a
+            href="/Wastav_Nagture_Resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            download="Wastav_Nagture_Resume.pdf"
+            className="nav-mobile-resume-icon"
+            aria-label="Download ATS Resume PDF"
+          >
+            <FileText size={14} />
+          </a>
           <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">
             in
           </a>
@@ -1532,6 +1777,17 @@ function App() {
                   data-agent-target="CTA // Let's Work"
                 >
                   LET'S WORK <Arrow diagonal />
+                </a>
+                <a
+                  href="/Wastav_Nagture_Resume.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download="Wastav_Nagture_Resume.pdf"
+                  className="hero-resume-btn"
+                  title="Preview or Download Official ATS Resume PDF"
+                >
+                  <FileText size={14} />
+                  <span>ATS RESUME ↓</span>
                 </a>
                 <a href="#work" className="hero-secondary-btn">
                   SELECTED BUILDS ↓
@@ -1692,8 +1948,8 @@ function App() {
         {/* 02 // GITHUB REPOSITORY & SOURCE CODE ARCHIVE */}
         <RepositoryArchive />
 
-        {/* 03 // ENGINEERING ARSENAL ('NOT JUST CODE. CODE THAT SHIPS.') */}
-        <section className="arsenal-section section-shell" id="arsenal">
+        {/* 03 // DEVELOPER STATS & SPATIAL PROFILE BENTO HUB */}
+        <section className="arsenal-section section-shell" id="stats">
           {/* Infinite Scrolling Ticker */}
           <div className="marquee-wrap">
             <div className="marquee-track">
@@ -1708,9 +1964,9 @@ function App() {
           </div>
 
           <div className="section-kicker">
-            <span>03 // ENGINEERING ARSENAL</span>
+            <span>03 // DEVELOPER STATS &amp; PROFILE</span>
             <span className="kicker-line" />
-            <span>TOOLS OF THE TRADE</span>
+            <span>SPATIAL TELEMETRY</span>
           </div>
           <div className="section-heading-row arsenal-heading">
             <h2>
@@ -1719,67 +1975,193 @@ function App() {
               <span className="heading-highlight">CODE THAT SHIPS.</span>
             </h2>
             <div className="section-aside">
-              A CONSTANTLY EXPANDING
+              SPATIAL COMPUTE BENCHMARKS.
               <br />
-              TOOLKIT FOR MAKING
+              AUTONOMOUS AI ARCHITECTURE.
               <br />
-              AMBITIOUS IDEAS REAL.
+              <small>PROVEN PERFORMANCE METRICS ↓</small>
             </div>
           </div>
 
-          <div className="arsenal-grid">
-            <div className="education-card">
-              <div className="education-kicker">ACADEMICS // 2025 — PRESENT</div>
-              <div className="education-icon">∑</div>
-              <div className="education-degree">
-                B.TECH IN
-                <br />
-                <span>
-                  ARTIFICIAL INTELLIGENCE
-                  <br />
-                  &amp; DATA SCIENCE
+          {/* Dashboard V22 Bento Grid */}
+          <div className="v22-bento-grid">
+            {/* Card 1: Real-Time Compute Telemetry HUD (span 7) */}
+            <motion.div
+              className="v22-bento-card v22-card-telemetry"
+              whileHover={{ y: -5 }}
+              transition={{ duration: 0.25, ease: 'easeOut' }}
+            >
+              <div className="v22-card-header">
+                <span className="v22-card-tag">
+                  <Activity size={13} />
+                  <span>COMPUTE TELEMETRY // REAL-TIME METRICS</span>
+                </span>
+                <span className="v22-verified-badge">
+                  <CheckCircle2 size={11} />
+                  <span>LIVE BENCHMARK</span>
                 </span>
               </div>
-              <div className="education-bottom">
-                <span>PRIYADARSHINI COLLEGE OF ENGINEERING</span>
-                <span>NAGPUR, INDIA</span>
-              </div>
-            </div>
 
-            <div className="capabilities">
-              <div className="capability-row">
-                <span className="capability-label">01 / LANGUAGES</span>
-                <div className="capability-items">
-                  {['Python', 'C++', 'JavaScript', 'HTML / CSS'].map(x => (
-                    <span key={x}>{x}</span>
-                  ))}
+              <div className="v22-metrics-row">
+                <div className="v22-metric-block">
+                  <div className="v22-metric-val">40K+</div>
+                  <div className="v22-metric-label">PARTICLES SIMULATED</div>
+                </div>
+                <div className="v22-metric-block">
+                  <div className="v22-metric-val">60 FPS</div>
+                  <div className="v22-metric-label">LOCKED GPU COMPUTE</div>
+                </div>
+                <div className="v22-metric-block">
+                  <div className="v22-metric-val">21-PT</div>
+                  <div className="v22-metric-label">CV HAND TRACKING</div>
+                </div>
+                <div className="v22-metric-block">
+                  <div className="v22-metric-val">05</div>
+                  <div className="v22-metric-label">PROD DEPLOYMENTS</div>
                 </div>
               </div>
-              <div className="capability-row">
-                <span className="capability-label">02 / 3D &amp; FRONTEND</span>
-                <div className="capability-items">
-                  {['React', 'Three.js', 'WebGL', 'MediaPipe', 'Tailwind CSS'].map(x => (
-                    <span key={x}>{x}</span>
-                  ))}
+
+              <div className="v22-telemetry-hud-line">
+                <span className="hud-label">ENGINE:</span>
+                <span className="hud-val">WebGL 2.0 / MediaPipe Vision / LangGraph AI</span>
+              </div>
+            </motion.div>
+
+            {/* Card 2: Academics & AI Specialization (span 5) */}
+            <motion.div
+              className="v22-bento-card v22-card-academics"
+              whileHover={{ y: -5 }}
+              transition={{ duration: 0.25, ease: 'easeOut' }}
+            >
+              <div className="v22-card-header">
+                <span className="v22-card-tag">
+                  <GraduationCap size={13} />
+                  <span>ACADEMICS // 2025 — PRESENT</span>
+                </span>
+              </div>
+
+              <div className="v22-degree-title">
+                B.TECH IN
+                <br />
+                <span>ARTIFICIAL INTELLIGENCE &amp; DATA SCIENCE</span>
+              </div>
+
+              <div className="v22-institution">
+                PRIYADARSHINI COLLEGE OF ENGINEERING · NAGPUR
+              </div>
+
+              <p className="v22-card-desc">
+                Specialized in deep learning architectures, autonomous multi-agent task graphs, neural routing, and high-performance WebGL graphics engines.
+              </p>
+            </motion.div>
+
+            {/* Card 3: Interactive Tech Stack Matrix (span 7) */}
+            <motion.div
+              className="v22-bento-card v22-card-stack"
+              whileHover={{ y: -5 }}
+              transition={{ duration: 0.25, ease: 'easeOut' }}
+            >
+              <div className="v22-card-header">
+                <span className="v22-card-tag">
+                  <Cpu size={13} />
+                  <span>CORE ARSENAL // PRODUCTION READY</span>
+                </span>
+              </div>
+
+              <div className="v22-stack-groups">
+                <div className="v22-stack-group">
+                  <span className="v22-group-title">01 / LANGUAGES</span>
+                  <div className="v22-pills-wrap">
+                    {['Python', 'C++', 'JavaScript', 'HTML5 / CSS3'].map(skill => (
+                      <span key={skill} className="v22-tech-pill v22-pill-orange">
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="v22-stack-group">
+                  <span className="v22-group-title">02 / 3D &amp; SPATIAL COMPUTING</span>
+                  <div className="v22-pills-wrap">
+                    {['React 19', 'Three.js', 'WebGL Shaders', 'MediaPipe CV', 'Tailwind CSS'].map(skill => (
+                      <span key={skill} className="v22-tech-pill">
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="v22-stack-group">
+                  <span className="v22-group-title">03 / AUTONOMOUS AI &amp; AGENTS</span>
+                  <div className="v22-pills-wrap">
+                    {['Gemini 2.5 API', 'LangGraph', 'Multi-Agent Routers', 'Lovable AI'].map(skill => (
+                      <span key={skill} className="v22-tech-pill v22-pill-blue">
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="v22-stack-group">
+                  <span className="v22-group-title">04 / CLOUD &amp; DEVOPS</span>
+                  <div className="v22-pills-wrap">
+                    {['Git / GitHub', 'Vercel Edge', 'Netlify', 'Google Cloud', 'Vite'].map(skill => (
+                      <span key={skill} className="v22-tech-pill">
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
-              <div className="capability-row">
-                <span className="capability-label">03 / AI &amp; AGENTS</span>
-                <div className="capability-items">
-                  {['Gemini API', 'LangGraph', 'Lovable AI'].map(x => (
-                    <span key={x}>{x}</span>
-                  ))}
-                </div>
+            </motion.div>
+
+            {/* Card 4: Official ATS Resume Bento Card (span 5) */}
+            <motion.div
+              className="v22-bento-card v22-card-resume"
+              whileHover={{ y: -5 }}
+              transition={{ duration: 0.25, ease: 'easeOut' }}
+            >
+              <div className="v22-card-header">
+                <span className="v22-card-tag">
+                  <FileText size={13} />
+                  <span>OFFICIAL CREDENTIALS</span>
+                </span>
+                <span className="v22-verified-badge">
+                  <CheckCircle2 size={11} />
+                  <span>ATS-PARSED</span>
+                </span>
               </div>
-              <div className="capability-row">
-                <span className="capability-label">04 / CLOUD &amp; TOOLS</span>
-                <div className="capability-items">
-                  {['Git', 'GitHub', 'Vercel', 'Netlify', 'Google Cloud', 'VS Code'].map(x => (
-                    <span key={x}>{x}</span>
-                  ))}
-                </div>
+
+              <div className="v22-resume-headline">
+                CURRICULUM VITAE &amp; ATS RESUME
               </div>
-            </div>
+
+              <p className="v22-card-desc">
+                Updated for 2026. Complete breakdown of AI systems engineering, WebGL projects, academic benchmarks, and production deployments.
+              </p>
+
+              <div className="v22-resume-actions">
+                <a
+                  href="/Wastav_Nagture_Resume.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download="Wastav_Nagture_Resume.pdf"
+                  className="v22-resume-dl-btn"
+                >
+                  <Download size={14} />
+                  <span>DOWNLOAD RESUME (PDF)</span>
+                </a>
+                <a
+                  href="/Wastav_Nagture_Resume.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="v22-resume-preview-btn"
+                >
+                  <ExternalLink size={13} />
+                  <span>PREVIEW</span>
+                </a>
+              </div>
+            </motion.div>
           </div>
         </section>
 
@@ -1808,6 +2190,16 @@ function App() {
                 <span>Open a channel. Let's engineer something extraordinary together.</span>
               </div>
               <div className="contact-primary-links">
+                <a
+                  href="/Wastav_Nagture_Resume.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download="Wastav_Nagture_Resume.pdf"
+                  className="contact-resume-pill"
+                >
+                  <FileText size={14} />
+                  <span>DOWNLOAD ATS RESUME PDF ↓</span>
+                </a>
                 <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
                   CONNECT ON LINKEDIN ↗
                 </a>
