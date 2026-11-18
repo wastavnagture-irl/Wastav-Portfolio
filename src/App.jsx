@@ -20,9 +20,18 @@ import {
   Eye,
   Search,
   Maximize2,
-  Minimize2
+  Minimize2,
+  Copy,
+  Check
 } from 'lucide-react';
-import { GITHUB_URL, GITHUB_USER, LINKEDIN_URL, INSTAGRAM_URL } from './config';
+import {
+  GITHUB_URL,
+  GITHUB_USER,
+  LINKEDIN_URL,
+  INSTAGRAM_URL,
+  CONTACT_EMAIL,
+  PORTFOLIO_REPO_URL
+} from './config';
 
 // Sleek Brand Icons (Clean SVG without lucide-react brand dependency)
 function GithubIcon({ size = 15 }) {
@@ -52,59 +61,88 @@ function MailIcon({ size = 15 }) {
   );
 }
 
-// 5 Flagship Builds (Zero Lorem Ipsum)
+// Featured Projects with Explicit Technical Deep-Dives
 const PROJECTS = [
   {
     number: '01',
     slug: '3d-gesture-universe',
     title: '3D Gesture Particle Universe',
-    subtitle: 'WEBGL // COMPUTER VISION SHADER ENGINE',
-    description:
-      '40,000+ particle WebGL universe controlled via dual-hand 21-point MediaPipe computer vision with real-time 3D Heart geometry morphing.',
-    stack: ['WebGL', 'Three.js', 'MediaPipe', 'React 19', 'GPU Particles'],
+    subtitle: 'WEBGL & CV ENGINE // 60 FPS SHADER SIMULATION',
+    isDeepDive: true,
+    concept:
+      'Standard web particle interfaces rely on static 2D mouse inputs, lacking tactile depth and natural spatial responsiveness for complex real-time particle simulations.',
+    solution:
+      'Engineered an instanced WebGL particle system driven by a real-time dual-hand 21-point MediaPipe computer vision pipeline. Implemented custom GPU vertex shaders and dynamic landmark vector mathematics for zero-latency Heart geometry morphing and shockwave physics running locked at 60 FPS.',
+    stack: ['WebGL', 'Three.js', 'MediaPipe CV', 'React 19', 'GPU BufferGeometry', 'Vite'],
     live: 'https://3d-gesture-three.vercel.app',
     github: 'https://github.com/wastavnagture-irl/3d-gesture-universe'
   },
   {
     number: '02',
     slug: 'agentic-ai-command-center',
-    title: 'Agentic AI Command Center',
-    subtitle: 'AUTONOMOUS SYSTEMS // MULTI-AGENT UI',
-    description:
-      'Autonomous multi-agent command interface, neural task router, and real-time AI workflow orchestrator engineered for zero-latency execution.',
-    stack: ['React', 'LangGraph', 'Gemini 2.5 API', 'Tailwind CSS', 'Vercel'],
+    title: 'Agentic AI Command Center / Nexus AI',
+    subtitle: 'AUTONOMOUS MULTI-AGENT ORCHESTRATION & TELEMETRY',
+    isDeepDive: true,
+    concept:
+      'Managing complex, multi-stage LLM reasoning chains across specialized agents typically suffers from state fragmentation, latency spikes, and opaque decision graphs.',
+    solution:
+      'Built a centralized reactive command dashboard featuring dynamic agent routing, persistent context buffers, and real-time execution graphs. Built a futuristic telemetry HUD that visualizes autonomous agent decision paths with sub-second feedback.',
+    stack: ['React', 'LangGraph', 'Gemini 2.5 API', 'Tailwind CSS', 'Vite', 'Neural Routing'],
     live: 'https://agentic-ai-command-center-j3ij.vercel.app/',
     github: 'https://github.com/wastavnagture-irl/agentic-ai-command-center'
   },
   {
     number: '03',
+    slug: 'interactive-2.5d-portfolio',
+    title: 'Interactive 2.5D Developer Portfolio',
+    subtitle: 'SPATIAL OS // FROSTED-MINT WORKSPACE ARCHITECTURE',
+    isDeepDive: true,
+    concept:
+      'Monolithic vertical-scroll portfolios create visual fatigue, overlap critical content, and fail to reflect spatial computing paradigms or modern desktop OS interaction mechanics.',
+    solution:
+      'Architected a single-viewport spatial operating system with a floating dark-forest vertical pill dock, spring-damped Framer Motion layoutId transitions, frosted-mint glassmorphic Bento cards, and an isolated 2.5D layered character cutout with zero UI collision.',
+    stack: ['React 19', 'Framer Motion', 'Vite', 'CSS Glassmorphism', 'Lucide Icons'],
+    live: PORTFOLIO_REPO_URL,
+    github: PORTFOLIO_REPO_URL
+  },
+  {
+    number: '04',
     slug: 'moonverse',
     title: 'MoonVerse',
     subtitle: 'COSMIC INTERFACE // IMMERSIVE WEB',
-    description:
-      'Immersive cosmic web experience exploring lunar visuals, spatial aesthetics, and smooth 60 FPS interactive keyframe physics.',
-    stack: ['HTML5', 'CSS3 Canvas', 'JavaScript ES6', 'Interactive 3D'],
+    isDeepDive: false,
+    concept:
+      'Astronomical visualizations often feel sterile and detached from smooth interactive web narratives.',
+    solution:
+      'Constructed an atmospheric cosmic web exploration featuring 60 FPS keyframe physics, astro-photometric lighting, and responsive frosted glass panels.',
+    stack: ['HTML5 Canvas', 'CSS3 Variables', 'JavaScript ES6', 'Interactive 3D'],
     live: 'https://wastavnagture-irl.github.io/MoonVerse/',
     github: 'https://github.com/wastavnagture-irl/MoonVerse'
   },
   {
-    number: '04',
+    number: '05',
     slug: 'lumina',
     title: 'Lumina',
-    subtitle: 'FROSTED GLASS SURFACES // INTERACTION DESIGN',
-    description:
-      'High-contrast modern web application engineered with fluid animations, glowing glassmorphic surfaces, and responsive micro-interactions.',
-    stack: ['HTML5', 'Modern CSS', 'JavaScript', 'UI/UX Systems'],
+    subtitle: 'INTERACTION DESIGN // VISUAL SYSTEMS',
+    isDeepDive: false,
+    concept:
+      'Modern dark interfaces frequently struggle with visual hierarchy and tactile micro-interaction feedback.',
+    solution:
+      'Designed multi-layer frosted glass surfaces with light refraction caustics and fluid CSS state transitions tested across various screen densities.',
+    stack: ['HTML5', 'Modern CSS', 'JavaScript ES6', 'UI/UX Systems'],
     live: 'https://wastavnagture-irl.github.io/Lumina/',
     github: 'https://github.com/wastavnagture-irl/Lumina'
   },
   {
-    number: '05',
+    number: '06',
     slug: 'neocalc-pro',
     title: 'NeoCalc Pro',
     subtitle: 'PRECISION COMPUTATION // WEB UTILITY',
-    description:
-      'Next-generation precision scientific calculation engine featuring instant keyboard responsiveness and high-precision evaluation waves.',
+    isDeepDive: false,
+    concept:
+      'Web-based calculators often introduce float precision drift and input lag during rapid keyboard entry.',
+    solution:
+      'Engineered an instant keyboard-driven calculation engine with mathematical expression trees, trigonometric function buffers, and zero input latency.',
     stack: ['JavaScript ES6', 'CSS3 Variables', 'Mathematical Engine'],
     live: 'https://wastavnagture-irl.github.io/NeoCalc-Pro/',
     github: 'https://github.com/wastavnagture-irl/NeoCalc-Pro'
@@ -128,6 +166,13 @@ const REPO_FALLBACK = [
     html_url: 'https://github.com/wastavnagture-irl/agentic-ai-command-center'
   },
   {
+    name: 'Wastav-Portfolio',
+    description: 'Dashboard V22 Frosted-Mint Spatial OS single-viewport portfolio engineered with React 19 and Framer Motion.',
+    language: 'JavaScript',
+    stars: 1,
+    html_url: PORTFOLIO_REPO_URL
+  },
+  {
     name: 'MoonVerse',
     description: 'Immersive cosmic web experience exploring lunar visuals, spatial aesthetics, and smooth interactive animations.',
     language: 'HTML',
@@ -147,20 +192,13 @@ const REPO_FALLBACK = [
     language: 'CSS / JS',
     stars: 1,
     html_url: 'https://github.com/wastavnagture-irl/NeoCalc-Pro'
-  },
-  {
-    name: 'Diwali',
-    description: 'Interactive celebration canvas and ambient web visual experience with festive particle animations.',
-    language: 'HTML',
-    stars: 0,
-    html_url: 'https://github.com/wastavnagture-irl/Diwali'
   }
 ];
 
 // 5 Main Vertical Dock Items
 const DOCK_TABS = [
   { id: 'overview', label: 'Overview // 2.5D Profile', icon: LayoutGrid },
-  { id: 'projects', label: 'Featured Builds // 5 Flagships', icon: Sparkles },
+  { id: 'projects', label: 'Featured Builds // Deep Dives', icon: Sparkles },
   { id: 'skills', label: 'Skills // Telemetry & Academics', icon: Cpu },
   { id: 'vault', label: 'Code Vault // GitHub Archive', icon: FolderGit2 },
   { id: 'resume', label: 'Resume // ATS-Friendly PDF', icon: FileText }
@@ -173,6 +211,17 @@ export default function App() {
   const [repos, setRepos] = useState(REPO_FALLBACK);
   const [searchQuery, setSearchQuery] = useState('');
   const [currentTime, setCurrentTime] = useState('');
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  // Copy email helper
+  const handleCopyEmail = e => {
+    e.preventDefault();
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(CONTACT_EMAIL);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2200);
+    }
+  };
 
   // Clock in Nagpur IST (21°08'N)
   useEffect(() => {
@@ -278,7 +327,7 @@ export default function App() {
                 <span>/</span>
                 <strong>
                   {activeTab === 'overview' && '01 // OVERVIEW HUB'}
-                  {activeTab === 'projects' && '02 // FEATURED BUILDS'}
+                  {activeTab === 'projects' && '02 // FEATURED BUILDS & DEEP DIVES'}
                   {activeTab === 'skills' && '03 // SKILLS & TELEMETRY'}
                   {activeTab === 'vault' && '04 // GITHUB CODE VAULT'}
                   {activeTab === 'resume' && '05 // ATS RESUME PDF'}
@@ -298,6 +347,14 @@ export default function App() {
                 >
                   <FileText size={12} />
                   <span>ATS RESUME ↓</span>
+                </a>
+
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  className="os-icon-pill"
+                  title={`Send Email to ${CONTACT_EMAIL}`}
+                >
+                  <MailIcon size={14} />
                 </a>
 
                 <a
@@ -451,7 +508,7 @@ export default function App() {
                           </div>
                         </motion.div>
 
-                        {/* 2. Metric Card 1: 40,000+ Particles */}
+                        {/* 2. Metric Card 1: 40,000 Particle BufferGeometry (Credible & Benchmarked) */}
                         <motion.div
                           className="v22-bento-card v22-metric-card"
                           whileHover={{ y: -3 }}
@@ -460,9 +517,9 @@ export default function App() {
                           <div className="v22-card-head">
                             <span className="v22-card-tag">
                               <Activity size={13} />
-                              <span>TELEMETRY METRIC // 01</span>
+                              <span>WEBGL BUFFER TELEMETRY // 01</span>
                             </span>
-                            <span className="v22-card-pill-accent">WEBGL GPU</span>
+                            <span className="v22-card-pill-accent">OPTIMIZED BUFFER</span>
                           </div>
 
                           <div>
@@ -470,17 +527,17 @@ export default function App() {
                               40,000<span>+</span>
                             </div>
                             <div className="v22-metric-label">
-                              Real-Time WebGL Particles @ 60 FPS
+                              Optimized Particle Buffer Geometry
                             </div>
                           </div>
 
                           <div className="v22-metric-subline">
                             <CheckCircle2 size={12} color="#10b981" />
-                            <span>GPU Shader Buffer Locked · 60 FPS Sustained</span>
+                            <span>60 FPS Target · Instanced BufferGeometry on Standard GPUs</span>
                           </div>
                         </motion.div>
 
-                        {/* 3. Metric Card 2: 21-Point MediaPipe */}
+                        {/* 3. Metric Card 2: 21-Point MediaPipe CV (Accurate & Grounded) */}
                         <motion.div
                           className="v22-bento-card v22-metric-card"
                           whileHover={{ y: -3 }}
@@ -489,9 +546,9 @@ export default function App() {
                           <div className="v22-card-head">
                             <span className="v22-card-tag">
                               <Cpu size={13} />
-                              <span>COMPUTER VISION // 02</span>
+                              <span>COMPUTER VISION INFERENCE // 02</span>
                             </span>
-                            <span className="v22-card-pill-accent">CV TRACKING</span>
+                            <span className="v22-card-pill-accent">CV PIPELINE</span>
                           </div>
 
                           <div>
@@ -499,13 +556,13 @@ export default function App() {
                               21<span>-Point</span>
                             </div>
                             <div className="v22-metric-label">
-                              MediaPipe Dual-Hand Vision Tracking
+                              Dual-Hand MediaPipe Landmark Detection
                             </div>
                           </div>
 
                           <div className="v22-metric-subline">
                             <CheckCircle2 size={12} color="#10b981" />
-                            <span>Low-Latency Landmark Physics &amp; Heart Morphing</span>
+                            <span>Sub-16ms Frame Latency · Real-Time Gesture Tracking</span>
                           </div>
                         </motion.div>
 
@@ -519,9 +576,9 @@ export default function App() {
                             <div className="v22-card-head">
                               <span className="v22-card-tag">
                                 <Sparkles size={13} />
-                                <span>SPOTLIGHT // 01</span>
+                                <span>FLAGSHIP SPOTLIGHT // 01</span>
                               </span>
-                              <span className="v22-card-pill-accent">FLAGSHIP</span>
+                              <span className="v22-card-pill-accent">LIVE BUILD</span>
                             </div>
 
                             <div className="v22-spotlight-title">
@@ -529,8 +586,8 @@ export default function App() {
                             </div>
 
                             <p className="v22-spotlight-desc">
-                              40,000+ particle WebGL simulation with dual-hand 21-point tracking &amp; geometry
-                              morphing.
+                              Optimized 40K particle simulation using Three.js BufferGeometry with dual-hand
+                              21-point MediaPipe tracking for real-time Heart morphing and shockwave kinematics.
                             </p>
                           </div>
 
@@ -553,7 +610,7 @@ export default function App() {
                           </div>
                         </motion.div>
 
-                        {/* 5. Location & Telemetry Card (Bottom Right) */}
+                        {/* 5. Location, Academic & Professional Contact Card (Bottom Right) */}
                         <motion.div
                           className="v22-bento-card v22-telemetry-card"
                           whileHover={{ y: -3 }}
@@ -562,7 +619,7 @@ export default function App() {
                           <div className="v22-card-head">
                             <span className="v22-card-tag">
                               <MapPin size={13} />
-                              <span>BASE &amp; STATUS</span>
+                              <span>BASE &amp; DIRECT CONTACT</span>
                             </span>
                             <span className="v22-card-pill-accent">AVAILABLE</span>
                           </div>
@@ -575,6 +632,37 @@ export default function App() {
                             <div className="v22-location-sub">
                               PCE — B.Tech in Artificial Intelligence &amp; Data Science
                             </div>
+                          </div>
+
+                          {/* Professional Email with Mailto & One-Click Copy */}
+                          <div className="v22-email-box">
+                            <a
+                              href={`mailto:${CONTACT_EMAIL}`}
+                              className="v22-email-link"
+                              title="Send Email"
+                            >
+                              <MailIcon size={13} />
+                              <span>{CONTACT_EMAIL}</span>
+                            </a>
+
+                            <button
+                              type="button"
+                              onClick={handleCopyEmail}
+                              className={`v22-email-copy-btn ${copiedEmail ? 'is-copied' : ''}`}
+                              title="Copy Email to Clipboard"
+                            >
+                              {copiedEmail ? (
+                                <>
+                                  <Check size={11} />
+                                  <span>Copied!</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy size={11} />
+                                  <span>Copy</span>
+                                </>
+                              )}
+                            </button>
                           </div>
 
                           <div className="v22-social-pills-row">
@@ -599,7 +687,7 @@ export default function App() {
                               <span>LinkedIn</span>
                             </a>
                             <a
-                              href="mailto:wastavnagture@gmail.com"
+                              href={`mailto:${CONTACT_EMAIL}`}
                               className="v22-social-icon-btn"
                               title="Send Email"
                             >
@@ -613,7 +701,7 @@ export default function App() {
                   )}
 
                   {/* =========================================================
-                      TAB 2: FEATURED PROJECTS BENTO (2x3 GRID)
+                      TAB 2: FEATURED PROJECTS BENTO (TECHNICAL DEEP-DIVES)
                       ========================================================= */}
                   {activeTab === 'projects' && (
                     <motion.div
@@ -635,11 +723,25 @@ export default function App() {
                             <div>
                               <div className="v22-card-head">
                                 <span className="v22-project-num">{proj.number} // BUILD</span>
-                                <span className="v22-card-pill-accent">{proj.subtitle.split('//')[0]}</span>
+                                <span className="v22-card-pill-accent">
+                                  {proj.isDeepDive ? 'TECHNICAL DEEP DIVE' : 'PRODUCTION BUILD'}
+                                </span>
                               </div>
 
                               <h3 className="v22-project-title">{proj.title}</h3>
-                              <p className="v22-project-desc">{proj.description}</p>
+                              <p className="v22-project-desc">{proj.subtitle}</p>
+
+                              {/* Explicit Technical Breakdown (Problem / Concept & Solution) */}
+                              <div className="v22-breakdown-box">
+                                <div className="v22-breakdown-row">
+                                  <span className="v22-breakdown-label">PROBLEM / CONCEPT</span>
+                                  <p className="v22-breakdown-text">{proj.concept}</p>
+                                </div>
+                                <div className="v22-breakdown-row">
+                                  <span className="v22-breakdown-label">SOLUTION &amp; ARCHITECTURE</span>
+                                  <p className="v22-breakdown-text">{proj.solution}</p>
+                                </div>
+                              </div>
                             </div>
 
                             <div>
@@ -958,7 +1060,7 @@ export default function App() {
                             <p className="v22-hero-bio" style={{ marginTop: '10px' }}>
                               Engineered with clear semantic sections, ATS-compatible headings, complete
                               benchmarks for autonomous multi-agent systems, WebGL shaders, and academic
-                              credentials.
+                              credentials. Direct contact: <strong>{CONTACT_EMAIL}</strong>.
                             </p>
 
                             <div className="v22-resume-feature-list">
@@ -968,11 +1070,11 @@ export default function App() {
                               </div>
                               <div className="v22-resume-feature-item">
                                 <CheckCircle2 size={14} color="#10b981" />
-                                <span>Verified Links to 5 Live Deployments &amp; GitHub Repos</span>
+                                <span>Verified Links to Live Deployments &amp; GitHub Repos</span>
                               </div>
                               <div className="v22-resume-feature-item">
                                 <CheckCircle2 size={14} color="#10b981" />
-                                <span>Accredited B.Tech AI &amp; DS Academic Benchmarks</span>
+                                <span>Direct Recruiter Contact: {CONTACT_EMAIL}</span>
                               </div>
                             </div>
                           </div>

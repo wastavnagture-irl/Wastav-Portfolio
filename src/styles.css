@@ -812,12 +812,68 @@ html, body {
   line-height: 1.4;
 }
 
+/* Professional Email Box with Copy Action */
+.v22-email-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  border-radius: 12px;
+  margin: 10px 0 6px;
+}
+
+.v22-email-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.v22-email-link:hover {
+  color: var(--emerald-dark);
+}
+
+.v22-email-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  background: var(--forest-black);
+  color: #ffffff;
+  border-radius: 9999px;
+  border: none;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.v22-email-copy-btn:hover {
+  background: var(--emerald-dark);
+}
+
+.v22-email-copy-btn.is-copied {
+  background: var(--emerald-dark);
+  color: #ffffff;
+}
+
 .v22-social-pills-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding-top: 12px;
+  gap: 8px;
+  padding-top: 10px;
   border-top: 1px solid rgba(74, 99, 91, 0.12);
+  flex-wrap: wrap;
 }
 
 .v22-social-icon-btn {
@@ -844,17 +900,17 @@ html, body {
 }
 
 /* ==========================================================================
-   TAB 2: FEATURED PROJECTS BENTO (2x3 GRID)
+   TAB 2: FEATURED PROJECTS BENTO (2-COLUMN DEEP-DIVE GRID)
    ========================================================================== */
 .v22-projects-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 20px;
   padding-bottom: 8px;
 }
 
 .v22-project-card {
-  min-height: 270px;
+  min-height: 320px;
   justify-content: space-between;
 }
 
@@ -871,7 +927,7 @@ html, body {
   font-size: 18px;
   font-weight: 700;
   color: var(--text-primary);
-  margin: 6px 0 8px;
+  margin: 6px 0 4px;
   line-height: 1.25;
 }
 
@@ -879,15 +935,47 @@ html, body {
   font-size: 12px;
   line-height: 1.55;
   color: var(--text-secondary);
-  margin-bottom: 16px;
-  flex: 1;
+  margin-bottom: 12px;
+}
+
+/* Technical Breakdown (Problem / Concept & Solution / Architecture) */
+.v22-breakdown-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0 14px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(74, 99, 91, 0.12);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.v22-breakdown-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.v22-breakdown-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--emerald-dark);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.v22-breakdown-text {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
 }
 
 .v22-project-stack {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .v22-stack-pill {
