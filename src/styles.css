@@ -1044,6 +1044,270 @@ html, body {
   transform: translateY(-1px);
 }
 
+/* GitHub Sync Toolbar & Controls */
+.v22-projects-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding: 12px 18px;
+  background: var(--bento-card-bg);
+  border: 1px solid var(--bento-card-border);
+  border-radius: 18px;
+  box-shadow: var(--bento-card-shadow);
+}
+
+.v22-filter-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.v22-filter-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(74, 99, 91, 0.18);
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.v22-filter-pill-btn:hover {
+  background: #ffffff;
+  color: var(--text-primary);
+  border-color: var(--emerald-dark);
+}
+
+.v22-filter-pill-btn.is-active {
+  background: var(--forest-black);
+  color: #ffffff;
+  border-color: var(--forest-black);
+  box-shadow: 0 4px 12px rgba(11, 25, 20, 0.2);
+}
+
+.v22-sync-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.v22-sync-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: var(--emerald-tint);
+  border: 1px solid var(--emerald-border);
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--emerald-dark);
+  letter-spacing: 0.06em;
+}
+
+.v22-btn-sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: var(--forest-black);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.v22-btn-sync:hover:not(:disabled) {
+  background: var(--emerald-dark);
+  transform: translateY(-1px);
+}
+
+.v22-btn-sync:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Rate-limit or Offline Notice */
+.v22-sync-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  margin-bottom: 16px;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: #b45309;
+}
+
+/* Section divider header */
+.v22-section-separator {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 32px 0 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(74, 99, 91, 0.15);
+}
+
+.v22-separator-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.v22-separator-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-tertiary);
+}
+
+/* Synced Project Card Extras */
+.v22-project-card.is-synced {
+  min-height: 290px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.82) 0%, rgba(244, 249, 247, 0.7) 100%);
+}
+
+.v22-portfolio-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid var(--emerald);
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  color: var(--emerald-dark);
+}
+
+.v22-topics-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 6px 0 14px;
+}
+
+.v22-topic-tag {
+  padding: 2px 7px;
+  background: rgba(74, 99, 91, 0.07);
+  border: 1px solid rgba(74, 99, 91, 0.18);
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.v22-synced-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--text-tertiary);
+}
+
+.v22-synced-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Skeleton Loading Cards */
+.v22-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.v22-skeleton-card {
+  min-height: 280px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 24px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.v22-skeleton-bar {
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(220, 231, 227, 0.45) 25%, rgba(255, 255, 255, 0.85) 50%, rgba(220, 231, 227, 0.45) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Empty State */
+.v22-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 48px 24px;
+  background: var(--bento-card-bg);
+  border: 1px dashed rgba(74, 99, 91, 0.3);
+  border-radius: 24px;
+  color: var(--text-secondary);
+  gap: 12px;
+}
+
+.v22-empty-title {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.v22-empty-desc {
+  font-size: 12px;
+  max-width: 420px;
+  line-height: 1.5;
+}
+
 /* ==========================================================================
    TAB 3: SKILLS, TELEMETRY & ACHIEVEMENTS BENTO
    ========================================================================== */
@@ -1414,7 +1678,8 @@ html, body {
     gap: 16px;
   }
 
-  .v22-projects-grid {
+  .v22-projects-grid,
+  .v22-skeleton-grid {
     grid-template-columns: 1fr;
   }
 

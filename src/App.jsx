@@ -22,16 +22,27 @@ import {
   Maximize2,
   Minimize2,
   Copy,
-  Check
+  Check,
+  RefreshCw,
+  AlertCircle,
+  Clock,
+  Star
 } from 'lucide-react';
 import {
   GITHUB_URL,
   GITHUB_USER,
+  GITHUB_PIXEL_USER,
+  GITHUB_PIXEL_URL,
   LINKEDIN_URL,
   INSTAGRAM_URL,
   CONTACT_EMAIL,
   PORTFOLIO_REPO_URL
 } from './config';
+import {
+  fetchGithubProjects,
+  formatRepoTitle,
+  GITHUB_TARGET_USER
+} from './services/githubSync';
 
 // Sleek Brand Icons (Clean SVG without lucide-react brand dependency)
 function GithubIcon({ size = 15 }) {
@@ -149,56 +160,10 @@ const PROJECTS = [
   }
 ];
 
-// GitHub Vault Archive Fallback Data
-const REPO_FALLBACK = [
-  {
-    name: '3d-gesture-universe',
-    description: '40,000+ particle WebGL universe controlled via dual-hand 21-point MediaPipe computer vision with real-time morphing.',
-    language: 'JavaScript',
-    stars: 1,
-    html_url: 'https://github.com/wastavnagture-irl/3d-gesture-universe'
-  },
-  {
-    name: 'agentic-ai-command-center',
-    description: 'Autonomous multi-agent command interface, neural task router, and real-time AI workflow orchestrator.',
-    language: 'JavaScript',
-    stars: 1,
-    html_url: 'https://github.com/wastavnagture-irl/agentic-ai-command-center'
-  },
-  {
-    name: 'Wastav-Portfolio',
-    description: 'Dashboard V22 Frosted-Mint Spatial OS single-viewport portfolio engineered with React 19 and Framer Motion.',
-    language: 'JavaScript',
-    stars: 1,
-    html_url: PORTFOLIO_REPO_URL
-  },
-  {
-    name: 'MoonVerse',
-    description: 'Immersive cosmic web experience exploring lunar visuals, spatial aesthetics, and smooth interactive animations.',
-    language: 'HTML',
-    stars: 1,
-    html_url: 'https://github.com/wastavnagture-irl/MoonVerse'
-  },
-  {
-    name: 'Lumina',
-    description: 'High-contrast modern web application engineered with fluid animations, glowing glassmorphic surfaces, and responsive design.',
-    language: 'JavaScript',
-    stars: 1,
-    html_url: 'https://github.com/wastavnagture-irl/Lumina'
-  },
-  {
-    name: 'NeoCalc-Pro',
-    description: 'Next-generation precision utility and scientific calculation engine featuring instant keyboard-driven responsiveness.',
-    language: 'CSS / JS',
-    stars: 1,
-    html_url: 'https://github.com/wastavnagture-irl/NeoCalc-Pro'
-  }
-];
-
 // 5 Main Vertical Dock Items
 const DOCK_TABS = [
   { id: 'overview', label: 'Overview // 2.5D Profile', icon: LayoutGrid },
-  { id: 'projects', label: 'Featured Builds // Deep Dives', icon: Sparkles },
+  { id: 'projects', label: 'Featured Builds // Deep Dives & GitHub', icon: Sparkles },
   { id: 'skills', label: 'Skills // Telemetry & Academics', icon: Cpu },
   { id: 'vault', label: 'Code Vault // GitHub Archive', icon: FolderGit2 },
   { id: 'resume', label: 'Resume // ATS-Friendly PDF', icon: FileText }
@@ -208,10 +173,42 @@ export default function App() {
   const [isOpen, setIsOpen] = useState(true);
   const [activeTab, setActiveTab] = useState('overview');
   const [hoveredDock, setHoveredDock] = useState(null);
-  const [repos, setRepos] = useState(REPO_FALLBACK);
   const [searchQuery, setSearchQuery] = useState('');
   const [currentTime, setCurrentTime] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
+
+  // Dynamic GitHub Projects State (from wastavnagture97-pixel)
+  const [syncedProjects, setSyncedProjects] = useState([]);
+  const [isSyncing, setIsSyncing] = useState(true);
+  const [syncMeta, setSyncMeta] = useState({
+    source: 'cache',
+    timestamp: Date.now(),
+    error: null
+  });
+  const [projectFilter, setProjectFilter] = useState('all'); // 'all' | 'flagships' | 'synced'
+
+  // Fetch / Sync GitHub projects
+  const triggerGithubSync = async (force = false) => {
+    setIsSyncing(true);
+    try {
+      const res = await fetchGithubProjects(force);
+      setSyncedProjects(res.projects);
+      setSyncMeta({
+        source: res.source,
+        timestamp: res.timestamp,
+        error: res.error
+      });
+    } catch (err) {
+      console.warn('[App] Unexpected GitHub sync error:', err);
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
+  // Initial Sync on Mount
+  useEffect(() => {
+    triggerGithubSync(false);
+  }, []);
 
   // Copy email helper
   const handleCopyEmail = e => {
@@ -241,32 +238,41 @@ export default function App() {
     return () => clearInterval(interval);
   }, []);
 
-  // Fetch GitHub repos with fallback
-  useEffect(() => {
-    fetch(`https://api.github.com/users/${GITHUB_USER}/repos?sort=updated&per_page=100`, {
-      headers: { Accept: 'application/vnd.github+json' }
-    })
-      .then(res => (res.ok ? res.json() : Promise.reject()))
-      .then(data => {
-        if (Array.isArray(data) && data.length > 0) {
-          setRepos(data);
-        }
-      })
-      .catch(() => {
-        setRepos(REPO_FALLBACK);
-      });
-  }, []);
+  // Filter for Code Vault (searches across synced GitHub projects and flagship builds)
+  const vaultItems = useMemo(() => {
+    const combined = [
+      ...syncedProjects.map(p => ({
+        name: p.name,
+        title: p.title,
+        description: p.description,
+        language: p.language,
+        stars: p.stars,
+        html_url: p.html_url,
+        updated_formatted: p.updated_formatted,
+        isSynced: true
+      })),
+      ...PROJECTS.map(p => ({
+        name: p.slug,
+        title: p.title,
+        description: p.concept,
+        language: p.stack[0],
+        stars: 1,
+        html_url: p.github,
+        updated_formatted: 'Flagship',
+        isSynced: false
+      }))
+    ];
 
-  const filteredRepos = useMemo(() => {
-    if (!searchQuery.trim()) return repos;
+    if (!searchQuery.trim()) return combined;
     const q = searchQuery.toLowerCase();
-    return repos.filter(
+    return combined.filter(
       r =>
         (r.name && r.name.toLowerCase().includes(q)) ||
+        (r.title && r.title.toLowerCase().includes(q)) ||
         (r.description && r.description.toLowerCase().includes(q)) ||
         (r.language && r.language.toLowerCase().includes(q))
     );
-  }, [repos, searchQuery]);
+  }, [syncedProjects, searchQuery]);
 
   return (
     <div className="v22-canvas-wrap">
@@ -327,7 +333,7 @@ export default function App() {
                 <span>/</span>
                 <strong>
                   {activeTab === 'overview' && '01 // OVERVIEW HUB'}
-                  {activeTab === 'projects' && '02 // FEATURED BUILDS & DEEP DIVES'}
+                  {activeTab === 'projects' && '02 // FEATURED BUILDS & GITHUB SYNC'}
                   {activeTab === 'skills' && '03 // SKILLS & TELEMETRY'}
                   {activeTab === 'vault' && '04 // GITHUB CODE VAULT'}
                   {activeTab === 'resume' && '05 // ATS RESUME PDF'}
@@ -358,11 +364,11 @@ export default function App() {
                 </a>
 
                 <a
-                  href={GITHUB_URL}
+                  href={GITHUB_PIXEL_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="os-icon-pill"
-                  title="GitHub Profile"
+                  title={`GitHub: @${GITHUB_TARGET_USER}`}
                 >
                   <GithubIcon size={14} />
                 </a>
@@ -667,11 +673,11 @@ export default function App() {
 
                           <div className="v22-social-pills-row">
                             <a
-                              href={GITHUB_URL}
+                              href={GITHUB_PIXEL_URL}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="v22-social-icon-btn"
-                              title="GitHub Profile"
+                              title={`GitHub Profile: @${GITHUB_TARGET_USER}`}
                             >
                               <GithubIcon size={13} />
                               <span>GitHub</span>
@@ -701,7 +707,7 @@ export default function App() {
                   )}
 
                   {/* =========================================================
-                      TAB 2: FEATURED PROJECTS BENTO (TECHNICAL DEEP-DIVES)
+                      TAB 2: FEATURED PROJECTS BENTO (TOP 3 + GITHUB SYNCED)
                       ========================================================= */}
                   {activeTab === 'projects' && (
                     <motion.div
@@ -712,71 +718,271 @@ export default function App() {
                       exit={{ opacity: 0, y: -12, scale: 0.99 }}
                       transition={{ type: 'spring', stiffness: 320, damping: 28 }}
                     >
-                      <div className="v22-projects-grid">
-                        {PROJECTS.map(proj => (
-                          <motion.div
-                            key={proj.number}
-                            className="v22-bento-card v22-project-card"
-                            whileHover={{ y: -4 }}
-                            transition={{ duration: 0.2 }}
+                      {/* Projects Viewport Toolbar & Filter */}
+                      <div className="v22-projects-toolbar">
+                        <div className="v22-filter-pills">
+                          <button
+                            className={`v22-filter-pill-btn ${projectFilter === 'all' ? 'is-active' : ''}`}
+                            onClick={() => setProjectFilter('all')}
                           >
-                            <div>
-                              <div className="v22-card-head">
-                                <span className="v22-project-num">{proj.number} // BUILD</span>
-                                <span className="v22-card-pill-accent">
-                                  {proj.isDeepDive ? 'TECHNICAL DEEP DIVE' : 'PRODUCTION BUILD'}
-                                </span>
-                              </div>
+                            <Sparkles size={11} />
+                            <span>All Builds ({PROJECTS.length + syncedProjects.length})</span>
+                          </button>
+                          <button
+                            className={`v22-filter-pill-btn ${projectFilter === 'flagships' ? 'is-active' : ''}`}
+                            onClick={() => setProjectFilter('flagships')}
+                          >
+                            <Cpu size={11} />
+                            <span>Top 3 Flagships</span>
+                          </button>
+                          <button
+                            className={`v22-filter-pill-btn ${projectFilter === 'synced' ? 'is-active' : ''}`}
+                            onClick={() => setProjectFilter('synced')}
+                          >
+                            <FolderGit2 size={11} />
+                            <span>Synced from GitHub ({syncedProjects.length})</span>
+                          </button>
+                        </div>
 
-                              <h3 className="v22-project-title">{proj.title}</h3>
-                              <p className="v22-project-desc">{proj.subtitle}</p>
+                        <div className="v22-sync-actions">
+                          <span className="v22-sync-status-pill">
+                            <span className="gate-status-dot" />
+                            <span>
+                              @{GITHUB_TARGET_USER} · {syncMeta.source === 'live' ? 'LIVE SYNC' : syncMeta.source === 'cache' ? 'CACHED (1H)' : 'VERIFIED'}
+                            </span>
+                          </span>
 
-                              {/* Explicit Technical Breakdown (Problem / Concept & Solution) */}
-                              <div className="v22-breakdown-box">
-                                <div className="v22-breakdown-row">
-                                  <span className="v22-breakdown-label">PROBLEM / CONCEPT</span>
-                                  <p className="v22-breakdown-text">{proj.concept}</p>
-                                </div>
-                                <div className="v22-breakdown-row">
-                                  <span className="v22-breakdown-label">SOLUTION &amp; ARCHITECTURE</span>
-                                  <p className="v22-breakdown-text">{proj.solution}</p>
-                                </div>
-                              </div>
-                            </div>
-
-                            <div>
-                              <div className="v22-project-stack">
-                                {proj.stack.map(st => (
-                                  <span key={st} className="v22-stack-pill">
-                                    {st}
-                                  </span>
-                                ))}
-                              </div>
-
-                              <div className="v22-project-actions">
-                                <a
-                                  href={proj.live}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="v22-proj-btn-live"
-                                >
-                                  <span>Live Demo</span>
-                                  <ExternalLink size={12} />
-                                </a>
-                                <a
-                                  href={proj.github}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="v22-proj-btn-src"
-                                >
-                                  <Code2 size={12} />
-                                  <span>Source</span>
-                                </a>
-                              </div>
-                            </div>
-                          </motion.div>
-                        ))}
+                          <button
+                            className="v22-btn-sync"
+                            onClick={() => triggerGithubSync(true)}
+                            disabled={isSyncing}
+                            title="Fetch fresh repository data from GitHub API"
+                          >
+                            <RefreshCw size={12} className={isSyncing ? 'animate-spin' : ''} />
+                            <span>{isSyncing ? 'Syncing...' : 'Refresh GitHub'}</span>
+                          </button>
+                        </div>
                       </div>
+
+                      {/* Error or Rate Limit Notice Banner */}
+                      {syncMeta.error && (
+                        <div className="v22-sync-notice">
+                          <AlertCircle size={13} />
+                          <span>{syncMeta.error}</span>
+                        </div>
+                      )}
+
+                      {/* SECTION 1: TOP 3 FEATURED FLAGSHIP DEEP DIVES */}
+                      {(projectFilter === 'all' || projectFilter === 'flagships') && (
+                        <div>
+                          {projectFilter === 'all' && (
+                            <div className="v22-section-separator" style={{ marginTop: 0 }}>
+                              <span className="v22-separator-title">
+                                <Sparkles size={14} color="#059669" />
+                                <span>01 // FEATURED FLAGSHIP BUILDS (DEEP DIVES)</span>
+                              </span>
+                              <span className="v22-separator-sub">Verified Production Architectures</span>
+                            </div>
+                          )}
+
+                          <div className="v22-projects-grid">
+                            {PROJECTS.filter(p => projectFilter === 'flagships' ? p.isDeepDive : true).map(proj => (
+                              <motion.div
+                                key={proj.number}
+                                className="v22-bento-card v22-project-card"
+                                whileHover={{ y: -4 }}
+                                transition={{ duration: 0.2 }}
+                              >
+                                <div>
+                                  <div className="v22-card-head">
+                                    <span className="v22-project-num">{proj.number} // BUILD</span>
+                                    <span className="v22-card-pill-accent">
+                                      {proj.isDeepDive ? '★ FLAGSHIP DEEP DIVE' : 'PRODUCTION BUILD'}
+                                    </span>
+                                  </div>
+
+                                  <h3 className="v22-project-title">{proj.title}</h3>
+                                  <p className="v22-project-desc">{proj.subtitle}</p>
+
+                                  {/* Explicit Technical Breakdown (Problem / Concept & Solution) */}
+                                  <div className="v22-breakdown-box">
+                                    <div className="v22-breakdown-row">
+                                      <span className="v22-breakdown-label">PROBLEM / CONCEPT</span>
+                                      <p className="v22-breakdown-text">{proj.concept}</p>
+                                    </div>
+                                    <div className="v22-breakdown-row">
+                                      <span className="v22-breakdown-label">SOLUTION &amp; ARCHITECTURE</span>
+                                      <p className="v22-breakdown-text">{proj.solution}</p>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div>
+                                  <div className="v22-project-stack">
+                                    {proj.stack.map(st => (
+                                      <span key={st} className="v22-stack-pill">
+                                        {st}
+                                      </span>
+                                    ))}
+                                  </div>
+
+                                  <div className="v22-project-actions">
+                                    <a
+                                      href={proj.live}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="v22-proj-btn-live"
+                                    >
+                                      <span>Live Demo</span>
+                                      <ExternalLink size={12} />
+                                    </a>
+                                    <a
+                                      href={proj.github}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="v22-proj-btn-src"
+                                    >
+                                      <Code2 size={12} />
+                                      <span>Source</span>
+                                    </a>
+                                  </div>
+                                </div>
+                              </motion.div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* SECTION 2: DYNAMICALLY SYNCED PROJECTS FROM GITHUB */}
+                      {(projectFilter === 'all' || projectFilter === 'synced') && (
+                        <div>
+                          <div className="v22-section-separator">
+                            <span className="v22-separator-title">
+                              <FolderGit2 size={14} color="#059669" />
+                              <span>02 // SYNCED FROM GITHUB (@{GITHUB_TARGET_USER})</span>
+                            </span>
+                            <span className="v22-separator-sub">
+                              {syncedProjects.length} Public Repositories · Cached 1-Hour TTL
+                            </span>
+                          </div>
+
+                          {/* Loading Skeletons */}
+                          {isSyncing && syncedProjects.length === 0 ? (
+                            <div className="v22-skeleton-grid">
+                              {Array.from({ length: 4 }).map((_, i) => (
+                                <div key={i} className="v22-skeleton-card">
+                                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                    <div className="v22-skeleton-bar" style={{ width: '80px', height: '14px' }} />
+                                    <div className="v22-skeleton-bar" style={{ width: '60px', height: '14px' }} />
+                                  </div>
+                                  <div className="v22-skeleton-bar" style={{ width: '65%', height: '22px' }} />
+                                  <div className="v22-skeleton-bar" style={{ width: '100%', height: '40px' }} />
+                                  <div style={{ display: 'flex', gap: '8px' }}>
+                                    <div className="v22-skeleton-bar" style={{ width: '50px', height: '16px' }} />
+                                    <div className="v22-skeleton-bar" style={{ width: '60px', height: '16px' }} />
+                                  </div>
+                                  <div className="v22-skeleton-bar" style={{ width: '100%', height: '36px' }} />
+                                </div>
+                              ))}
+                            </div>
+                          ) : syncedProjects.length === 0 ? (
+                            /* Empty State */
+                            <div className="v22-empty-state">
+                              <FolderGit2 size={38} color="#718a82" />
+                              <div className="v22-empty-title">No Repositories Loaded</div>
+                              <p className="v22-empty-desc">
+                                We couldn't locate any public repositories for @{GITHUB_TARGET_USER}. Click
+                                below to retry the connection.
+                              </p>
+                              <button
+                                className="v22-btn-dark"
+                                onClick={() => triggerGithubSync(true)}
+                              >
+                                <RefreshCw size={12} />
+                                <span>Retry GitHub Connection</span>
+                              </button>
+                            </div>
+                          ) : (
+                            /* Synced Grid Cards */
+                            <div className="v22-projects-grid">
+                              {syncedProjects.map((repo, idx) => (
+                                <motion.div
+                                  key={repo.id || repo.name}
+                                  className="v22-bento-card v22-project-card is-synced"
+                                  whileHover={{ y: -4 }}
+                                  transition={{ duration: 0.2 }}
+                                >
+                                  <div>
+                                    <div className="v22-card-head">
+                                      <span className="v22-project-num">
+                                        GH // {String(idx + 1).padStart(2, '0')}
+                                      </span>
+                                      <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                                        {repo.hasPortfolioTopic && (
+                                          <span className="v22-portfolio-badge">
+                                            ★ PORTFOLIO TOPIC
+                                          </span>
+                                        )}
+                                        <span className="v22-card-pill-accent">{repo.language}</span>
+                                      </div>
+                                    </div>
+
+                                    <h3 className="v22-project-title">{repo.title}</h3>
+                                    <p className="v22-project-desc">{repo.description}</p>
+
+                                    {/* Topics Badges */}
+                                    {repo.topics && repo.topics.length > 0 && (
+                                      <div className="v22-topics-list">
+                                        {repo.topics.map(t => (
+                                          <span key={t} className="v22-topic-tag">
+                                            #{t}
+                                          </span>
+                                        ))}
+                                      </div>
+                                    )}
+                                  </div>
+
+                                  <div>
+                                    {/* Date & Stars Meta */}
+                                    <div className="v22-synced-meta-row">
+                                      <span className="v22-synced-date">
+                                        <Clock size={11} />
+                                        <span>Updated {repo.updated_formatted}</span>
+                                      </span>
+                                      <span>★ {repo.stars} {repo.stars === 1 ? 'Star' : 'Stars'}</span>
+                                    </div>
+
+                                    <div className="v22-project-actions">
+                                      {/* Live Demo Button: Rendered ONLY if valid homepage URL exists */}
+                                      {repo.homepage && (
+                                        <a
+                                          href={repo.homepage}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="v22-proj-btn-live"
+                                        >
+                                          <span>Live Demo</span>
+                                          <ExternalLink size={12} />
+                                        </a>
+                                      )}
+                                      <a
+                                        href={repo.html_url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="v22-proj-btn-src"
+                                        style={{ flex: repo.homepage ? 'none' : '1' }}
+                                      >
+                                        <Code2 size={12} />
+                                        <span>GitHub Repo</span>
+                                      </a>
+                                    </div>
+                                  </div>
+                                </motion.div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </motion.div>
                   )}
 
@@ -941,7 +1147,7 @@ export default function App() {
                   )}
 
                   {/* =========================================================
-                      TAB 4: GITHUB CODE VAULT
+                      TAB 4: GITHUB CODE VAULT (SEARCHABLE ACROSS REPOS)
                       ========================================================= */}
                   {activeTab === 'vault' && (
                     <motion.div
@@ -953,7 +1159,7 @@ export default function App() {
                       transition={{ type: 'spring', stiffness: 320, damping: 28 }}
                     >
                       <div className="v22-vault-container">
-                        {/* Search Bar */}
+                        {/* Search Bar & Profile Link */}
                         <div className="v22-vault-search-row">
                           <div className="v22-vault-input-wrap">
                             <Search size={16} color="#718a82" />
@@ -966,20 +1172,31 @@ export default function App() {
                             />
                           </div>
 
-                          <a
-                            href={GITHUB_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="v22-btn-dark"
-                          >
-                            <GithubIcon size={13} />
-                            <span>github.com/{GITHUB_USER} ↗</span>
-                          </a>
+                          <div style={{ display: 'flex', gap: '8px' }}>
+                            <a
+                              href={GITHUB_PIXEL_URL}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="v22-btn-dark"
+                              title={`View GitHub profile @${GITHUB_TARGET_USER}`}
+                            >
+                              <GithubIcon size={13} />
+                              <span>@{GITHUB_TARGET_USER} ↗</span>
+                            </a>
+                            <button
+                              className="v22-btn-mint"
+                              onClick={() => triggerGithubSync(true)}
+                              disabled={isSyncing}
+                              title="Refresh Code Vault"
+                            >
+                              <RefreshCw size={12} className={isSyncing ? 'animate-spin' : ''} />
+                            </button>
+                          </div>
                         </div>
 
                         {/* Repositories Grid */}
                         <div className="v22-vault-grid">
-                          {filteredRepos.map(repo => (
+                          {vaultItems.map(repo => (
                             <motion.div
                               key={repo.name}
                               className="v22-bento-card v22-repo-card"
@@ -994,7 +1211,7 @@ export default function App() {
                                     rel="noopener noreferrer"
                                     className="v22-repo-name"
                                   >
-                                    {repo.name} ↗
+                                    {repo.title || formatRepoTitle(repo.name)} ↗
                                   </a>
                                   <span className="v22-card-pill-accent">
                                     {repo.language || 'Codebase'}
@@ -1007,16 +1224,21 @@ export default function App() {
                               </div>
 
                               <div className="v22-repo-meta">
-                                <span>★ {repo.stargazers_count ?? repo.stars ?? 1} Stars</span>
-                                <a
-                                  href={repo.html_url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="v22-social-icon-btn"
-                                >
-                                  <span>View Code</span>
-                                  <ExternalLink size={10} />
-                                </a>
+                                <span>★ {repo.stars} {repo.stars === 1 ? 'Star' : 'Stars'}</span>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                  <span style={{ fontSize: '9px', color: 'var(--text-tertiary)' }}>
+                                    {repo.updated_formatted}
+                                  </span>
+                                  <a
+                                    href={repo.html_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="v22-social-icon-btn"
+                                  >
+                                    <span>View Code</span>
+                                    <ExternalLink size={10} />
+                                  </a>
+                                </div>
                               </div>
                             </motion.div>
                           ))}
