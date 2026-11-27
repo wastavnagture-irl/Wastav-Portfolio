@@ -31,8 +31,6 @@ import {
 import {
   GITHUB_URL,
   GITHUB_USER,
-  GITHUB_PIXEL_USER,
-  GITHUB_PIXEL_URL,
   LINKEDIN_URL,
   INSTAGRAM_URL,
   CONTACT_EMAIL,
@@ -364,11 +362,11 @@ export default function App() {
                 </a>
 
                 <a
-                  href={GITHUB_PIXEL_URL}
+                  href={GITHUB_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="os-icon-pill"
-                  title={`GitHub: @${GITHUB_TARGET_USER}`}
+                  title={`GitHub: @${GITHUB_USER}`}
                 >
                   <GithubIcon size={14} />
                 </a>
@@ -673,11 +671,11 @@ export default function App() {
 
                           <div className="v22-social-pills-row">
                             <a
-                              href={GITHUB_PIXEL_URL}
+                              href={GITHUB_URL}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="v22-social-icon-btn"
-                              title={`GitHub Profile: @${GITHUB_TARGET_USER}`}
+                              title={`GitHub Profile: @${GITHUB_USER}`}
                             >
                               <GithubIcon size={13} />
                               <span>GitHub</span>
@@ -1174,14 +1172,14 @@ export default function App() {
 
                           <div style={{ display: 'flex', gap: '8px' }}>
                             <a
-                              href={GITHUB_PIXEL_URL}
+                              href={GITHUB_URL}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="v22-btn-dark"
-                              title={`View GitHub profile @${GITHUB_TARGET_USER}`}
+                              title={`View GitHub profile @${GITHUB_USER}`}
                             >
                               <GithubIcon size={13} />
-                              <span>@{GITHUB_TARGET_USER} ↗</span>
+                              <span>@{GITHUB_USER} ↗</span>
                             </a>
                             <button
                               className="v22-btn-mint"

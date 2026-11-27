@@ -1,155 +1,153 @@
 /**
  * GitHub API Service with 1-Hour LocalStorage Caching & Graceful Fallbacks
- * Target Account: wastavnagture97-pixel
+ * Target Account: wastavnagture-irl
  */
 
-export const GITHUB_TARGET_USER = 'wastavnagture97-pixel';
+export const GITHUB_TARGET_USER = 'wastavnagture-irl';
 const GITHUB_API_URL = `https://api.github.com/users/${GITHUB_TARGET_USER}/repos?sort=updated&per_page=30`;
-const CACHE_KEY = 'v22_github_repos_wastavnagture97_pixel';
+const CACHE_KEY = 'v22_github_repos_wastavnagture_irl';
 const CACHE_TTL_MS = 60 * 60 * 1000; // 1-Hour Time-To-Live
 
-// Curated Fallback Descriptions for known projects without repository descriptions
+// Curated Fallback Descriptions for known projects
 const REPO_FALLBACK_DESCRIPTIONS = {
-  'Heart-Of-Words': 'Dynamic typography and mathematical particle heart visualization rendered via JavaScript canvas.',
-  'Animated-Birthday-Gift': 'Interactive 3D transform gift box unboxing animation engineered with keyframe physics and CSS animations.',
-  'Ganesha': 'Artistic vector stroke and generative spiritual particle animation built for web celebrations.',
-  'Unfadeable-Flower': 'Procedurally generated blooming botanical canvas with generative mathematical petal geometry.',
-  'Neon-Heart': 'Luminescent neon glow shader animation engineered with HTML5 Canvas and mathematical bezier curves.',
-  'Birthday-Animation': 'Festive particle burst and celebratory banner animation system with audio-visual synchronization.',
-  'Firework-Simulator': 'Interactive canvas-based particle firework simulator with real-time physics and detonation dynamics.',
-  'Best-Memories': 'A beautiful friendship day surprise card with interactive digital memories and smooth transitions.',
-  'tic-tac-toe-ai': 'Unbeatable game engine implemented with the Minimax adversarial search algorithm and responsive CSS UI.',
-  'Sorry': 'Clean responsive emotional card UI with tactile interactive hover animations and typography.'
+  '3d-gesture-universe': '40,000+ particle WebGL universe controlled via dual-hand 21-point MediaPipe computer vision with real-time morphing.',
+  'agentic-ai-command-center': 'Autonomous multi-agent command interface, neural task router, and real-time AI workflow orchestrator.',
+  'Wastav-Portfolio': 'Dashboard V22 Frosted-Mint Spatial OS single-viewport portfolio engineered with React 19 and Framer Motion.',
+  'Wastav-Portfolio2.0': 'Next-generation spatial workspace and developer portfolio iteration with frosted glassmorphic UI architecture.',
+  'MoonVerse': 'Immersive cosmic web experience exploring lunar visuals, spatial aesthetics, and smooth interactive animations.',
+  'Lumina': 'High-contrast modern web application engineered with fluid animations, glowing glassmorphic surfaces, and responsive design.',
+  'NeoCalc-Pro': 'Next-generation precision utility and scientific calculation engine featuring instant keyboard-driven responsiveness.',
+  'Diwali': 'Interactive celebration canvas and ambient web visual experience with festive particle animations.'
+};
+
+// Clean Titles for known projects
+const KNOWN_TITLES = {
+  '3d-gesture-universe': '3D Gesture Particle Universe',
+  'agentic-ai-command-center': 'Agentic AI Command Center',
+  'Wastav-Portfolio': 'Wastav Portfolio (Spatial OS)',
+  'Wastav-Portfolio2.0': 'Wastav Portfolio 2.0',
+  'MoonVerse': 'MoonVerse',
+  'Lumina': 'Lumina',
+  'NeoCalc-Pro': 'NeoCalc Pro',
+  'Diwali': 'Diwali Celebration Canvas'
+};
+
+// Known verified live deployments fallback
+const KNOWN_HOMEPAGES = {
+  '3d-gesture-universe': 'https://3d-gesture-three.vercel.app',
+  'agentic-ai-command-center': 'https://agentic-ai-command-center-j3ij.vercel.app',
+  'Wastav-Portfolio': 'https://wastav-portfolio.vercel.app',
+  'MoonVerse': 'https://wastavnagture-irl.github.io/MoonVerse/',
+  'Lumina': 'https://wastavnagture-irl.github.io/Lumina/',
+  'NeoCalc-Pro': 'https://wastavnagture-irl.github.io/NeoCalc-Pro/'
 };
 
 // Static Verified Fallback List (ensures UI is never blank even with no network or cache)
 export const STATIC_GITHUB_FALLBACK = [
   {
-    name: 'Firework-Simulator',
-    description: REPO_FALLBACK_DESCRIPTIONS['Firework-Simulator'],
+    name: '3d-gesture-universe',
+    description: REPO_FALLBACK_DESCRIPTIONS['3d-gesture-universe'],
     language: 'JavaScript',
-    topics: ['canvas', 'particles', 'physics', 'interactive'],
-    homepage: null,
-    html_url: `https://github.com/${GITHUB_TARGET_USER}/Firework-Simulator`,
+    topics: ['webgl', 'threejs', 'mediapipe', 'computer-vision', 'particles'],
+    homepage: 'https://3d-gesture-three.vercel.app',
+    html_url: `https://github.com/${GITHUB_TARGET_USER}/3d-gesture-universe`,
     stargazers_count: 1,
     fork: false,
-    updated_at: '2026-09-11T18:42:36Z'
+    updated_at: '2026-11-12T17:48:28Z'
   },
   {
-    name: 'Heart-Of-Words',
-    description: REPO_FALLBACK_DESCRIPTIONS['Heart-Of-Words'],
+    name: 'agentic-ai-command-center',
+    description: REPO_FALLBACK_DESCRIPTIONS['agentic-ai-command-center'],
     language: 'JavaScript',
-    topics: ['typography', 'canvas', 'creative-coding'],
-    homepage: null,
-    html_url: `https://github.com/${GITHUB_TARGET_USER}/Heart-Of-Words`,
-    stargazers_count: 0,
-    fork: false,
-    updated_at: '2026-10-18T12:50:52Z'
-  },
-  {
-    name: 'tic-tac-toe-ai',
-    description: REPO_FALLBACK_DESCRIPTIONS['tic-tac-toe-ai'],
-    language: 'CSS / JS',
-    topics: ['ai', 'minimax', 'game-theory'],
-    homepage: null,
-    html_url: `https://github.com/${GITHUB_TARGET_USER}/tic-tac-toe-ai`,
+    topics: ['ai-agents', 'langgraph', 'gemini-api', 'neural-router'],
+    homepage: 'https://agentic-ai-command-center-j3ij.vercel.app',
+    html_url: `https://github.com/${GITHUB_TARGET_USER}/agentic-ai-command-center`,
     stargazers_count: 1,
     fork: false,
-    updated_at: '2026-08-08T19:46:38Z'
+    updated_at: '2026-11-11T11:38:09Z'
   },
   {
-    name: 'Neon-Heart',
-    description: REPO_FALLBACK_DESCRIPTIONS['Neon-Heart'],
+    name: 'Wastav-Portfolio',
+    description: REPO_FALLBACK_DESCRIPTIONS['Wastav-Portfolio'],
     language: 'JavaScript',
-    topics: ['neon-glow', 'canvas', 'shader'],
-    homepage: null,
-    html_url: `https://github.com/${GITHUB_TARGET_USER}/Neon-Heart`,
-    stargazers_count: 0,
+    topics: ['portfolio', 'spatial-os', 'framer-motion', 'react19', 'glassmorphism'],
+    homepage: 'https://wastav-portfolio.vercel.app',
+    html_url: `https://github.com/${GITHUB_TARGET_USER}/Wastav-Portfolio`,
+    stargazers_count: 1,
     fork: false,
-    updated_at: '2026-09-11T19:09:52Z'
+    updated_at: '2026-11-14T18:55:12Z'
   },
   {
-    name: 'Unfadeable-Flower',
-    description: REPO_FALLBACK_DESCRIPTIONS['Unfadeable-Flower'],
+    name: 'Wastav-Portfolio2.0',
+    description: REPO_FALLBACK_DESCRIPTIONS['Wastav-Portfolio2.0'],
     language: 'JavaScript',
-    topics: ['generative-art', 'procedural', 'canvas'],
+    topics: ['portfolio', 'spatial-ui', 'frosted-glass'],
     homepage: null,
-    html_url: `https://github.com/${GITHUB_TARGET_USER}/Unfadeable-Flower`,
+    html_url: `https://github.com/${GITHUB_TARGET_USER}/Wastav-Portfolio2.0`,
     stargazers_count: 0,
     fork: false,
-    updated_at: '2026-09-12T13:32:35Z'
+    updated_at: '2026-11-15T08:27:14Z'
   },
   {
-    name: 'Ganesha',
-    description: REPO_FALLBACK_DESCRIPTIONS['Ganesha'],
-    language: 'JavaScript',
-    topics: ['canvas-art', 'creative-coding'],
-    homepage: null,
-    html_url: `https://github.com/${GITHUB_TARGET_USER}/Ganesha`,
-    stargazers_count: 0,
-    fork: false,
-    updated_at: '2026-09-15T02:33:18Z'
-  },
-  {
-    name: 'Animated-Birthday-Gift',
-    description: REPO_FALLBACK_DESCRIPTIONS['Animated-Birthday-Gift'],
-    language: 'CSS / JS',
-    topics: ['3d-transforms', 'css-animation'],
-    homepage: null,
-    html_url: `https://github.com/${GITHUB_TARGET_USER}/Animated-Birthday-Gift`,
-    stargazers_count: 0,
-    fork: false,
-    updated_at: '2026-09-15T16:31:25Z'
-  },
-  {
-    name: 'Best-Memories',
-    description: REPO_FALLBACK_DESCRIPTIONS['Best-Memories'],
+    name: 'MoonVerse',
+    description: REPO_FALLBACK_DESCRIPTIONS['MoonVerse'],
     language: 'HTML',
-    topics: ['interactive-card', 'animation'],
-    homepage: null,
-    html_url: `https://github.com/${GITHUB_TARGET_USER}/Best-Memories`,
+    topics: ['cosmic', 'interactive-3d', 'astronomy', 'canvas'],
+    homepage: 'https://wastavnagture-irl.github.io/MoonVerse/',
+    html_url: `https://github.com/${GITHUB_TARGET_USER}/MoonVerse`,
     stargazers_count: 1,
     fork: false,
-    updated_at: '2026-08-22T16:49:20Z'
+    updated_at: '2026-10-21T06:06:15Z'
   },
   {
-    name: 'Birthday-Animation',
-    description: REPO_FALLBACK_DESCRIPTIONS['Birthday-Animation'],
+    name: 'Lumina',
+    description: REPO_FALLBACK_DESCRIPTIONS['Lumina'],
     language: 'JavaScript',
-    topics: ['audio-visual', 'confetti', 'interactive'],
-    homepage: null,
-    html_url: `https://github.com/${GITHUB_TARGET_USER}/Birthday-Animation`,
-    stargazers_count: 0,
+    topics: ['ui-ux', 'glassmorphism', 'high-contrast', 'css-animations'],
+    homepage: 'https://wastavnagture-irl.github.io/Lumina/',
+    html_url: `https://github.com/${GITHUB_TARGET_USER}/Lumina`,
+    stargazers_count: 1,
     fork: false,
-    updated_at: '2026-09-11T19:04:18Z'
+    updated_at: '2026-10-21T06:06:18Z'
   },
   {
-    name: 'Sorry',
-    description: REPO_FALLBACK_DESCRIPTIONS['Sorry'],
-    language: 'CSS',
-    topics: ['responsive-ui', 'creative-card'],
+    name: 'NeoCalc-Pro',
+    description: REPO_FALLBACK_DESCRIPTIONS['NeoCalc-Pro'],
+    language: 'CSS / JS',
+    topics: ['calculator', 'scientific', 'keyboard-driven', 'precision'],
+    homepage: 'https://wastavnagture-irl.github.io/NeoCalc-Pro/',
+    html_url: `https://github.com/${GITHUB_TARGET_USER}/NeoCalc-Pro`,
+    stargazers_count: 1,
+    fork: false,
+    updated_at: '2026-10-27T10:02:56Z'
+  },
+  {
+    name: 'Diwali',
+    description: REPO_FALLBACK_DESCRIPTIONS['Diwali'],
+    language: 'HTML',
+    topics: ['festive', 'particles', 'canvas', 'celebration'],
     homepage: null,
-    html_url: `https://github.com/${GITHUB_TARGET_USER}/Sorry`,
+    html_url: `https://github.com/${GITHUB_TARGET_USER}/Diwali`,
     stargazers_count: 0,
     fork: false,
-    updated_at: '2026-10-24T13:04:36Z'
+    updated_at: '2026-11-07T19:16:16Z'
   }
 ];
 
 /**
- * Format repository name cleanly: e.g. "Heart-Of-Words" -> "Heart Of Words", "tic-tac-toe-ai" -> "Tic Tac Toe AI"
+ * Format repository name cleanly: e.g. "3d-gesture-universe" -> "3D Gesture Universe"
  */
 export function formatRepoTitle(name = '') {
   if (!name) return 'Untitled Project';
+  if (KNOWN_TITLES[name]) return KNOWN_TITLES[name];
   return name
     .replace(/[-_]+/g, ' ')
     .replace(/([a-z])([A-Z])/g, '$1 $2')
     .split(' ')
     .filter(Boolean)
     .map(word => {
-      // Keep well-known abbreviations uppercase
       const upper = word.toUpperCase();
-      if (['AI', 'UI', 'UX', '3D', 'CV', 'API', 'OS', 'JS', 'CSS', 'HTML'].includes(upper)) {
+      if (['AI', 'UI', 'UX', '3D', 'CV', 'API', 'OS', 'JS', 'CSS', 'HTML', 'PRO'].includes(upper)) {
         return upper;
       }
       return word.charAt(0).toUpperCase() + word.slice(1);
@@ -171,7 +169,7 @@ export function validateHomepage(url) {
 }
 
 /**
- * Format timestamp to friendly readable format: "Sep 2026"
+ * Format timestamp to friendly readable format: "Nov 2026"
  */
 export function formatUpdatedDate(dateString) {
   if (!dateString) return 'Recently';
@@ -209,7 +207,7 @@ export function normalizeRepo(raw) {
   const name = raw.name || 'project';
   const rawTopics = Array.isArray(raw.topics) ? raw.topics : [];
   const primaryLang = raw.language || 'Web';
-  const homepage = validateHomepage(raw.homepage);
+  const homepage = validateHomepage(raw.homepage) || KNOWN_HOMEPAGES[name] || null;
   const updatedDate = formatUpdatedDate(raw.updated_at);
   const hasPortfolioTopic = rawTopics.includes('portfolio');
 
@@ -301,7 +299,7 @@ export function processRawRepositories(rawRepos = []) {
     otherRepos.sort((a, b) => new Date(b.updated_at || 0) - new Date(a.updated_at || 0));
     sorted = [...portfolioTopicRepos, ...otherRepos];
   } else {
-    // Fall back to non-fork repositories sorted by updated_at
+    // Gracefully fall back to non-fork repositories sorted by updated_at
     sorted = [...nonForks].sort(
       (a, b) => new Date(b.updated_at || 0) - new Date(a.updated_at || 0)
     );
