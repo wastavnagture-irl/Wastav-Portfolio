@@ -1,0 +1,55 @@
+/* ==========================================================================
+   SPATIAL OS — TRANSLUCENT FROSTED-MINT DESIGN TOKENS (WCAG 2.2 AA)
+   ========================================================================== */
+
+:root {
+  --font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'DM Mono', 'Space Mono', monospace;
+
+  /* Frosted Mint Translucent Palette */
+  --bg-base: #dde8e4;
+  --bg-gradient: linear-gradient(135deg, #d7e5e0 0%, #eef4f2 48%, #d2e1dc 100%);
+  --bg-mesh:
+    radial-gradient(620px circle at 8% 10%, rgba(16, 185, 129, 0.20), transparent 65%),
+    radial-gradient(720px circle at 92% 88%, rgba(13, 148, 136, 0.17), transparent 68%),
+    radial-gradient(480px circle at 72% 28%, rgba(255, 255, 255, 0.65), transparent 65%);
+
+  /* High-Contrast Ink Tokens (>= 4.5:1 against frosted card surfaces) */
+  --text-primary: #0b1914;
+  --text-secondary: #2a453c;
+  --text-tertiary: #3f5b51;
+
+  /* Emerald Accents (darkened text ink for AA contrast on mint tints) */
+  --emerald: #10b981;
+  --emerald-dark: #046c4e;
+  --emerald-hover: #065f46;
+  --emerald-tint: rgba(16, 185, 129, 0.14);
+  --emerald-border: rgba(4, 108, 78, 0.28);
+
+  /* Dark-Forest Chrome */
+  --forest-black: #0b1914;
+  --forest-pill: #163027;
+  --forest-hover: #1f4236;
+  --dock-muted: #b5cec5;
+
+  /* Translucent Glass Surfaces (zero heavy blur overdraw inside scrolling grids) */
+  --os-frame-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.62) 0%, rgba(242, 248, 245, 0.48) 100%);
+  --os-frame-border: rgba(255, 255, 255, 0.88);
+  --os-frame-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 24px 60px rgba(11, 25, 20, 0.09);
+
+  --bento-card-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.88) 0%, rgba(241, 247, 245, 0.76) 100%);
+  --bento-card-synced-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(238, 247, 243, 0.74) 100%);
+  --bento-card-hero-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(235, 246, 241, 0.78) 100%);
+  --bento-card-border: rgba(255, 255, 255, 0.95);
+  --bento-card-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 8px 22px rgba(11, 25, 20, 0.05);
+  --bento-card-hover-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 16px 34px rgba(11, 25, 20, 0.10);
+
+  --focus-ring: 2px solid #046c4e;
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+}

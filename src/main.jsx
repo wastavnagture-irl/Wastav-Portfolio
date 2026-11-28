@@ -1,7 +1,9 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
-import './styles.css';
+import './styles/tokens.css';
+import './styles/layout.css';
+import './styles/overview.css';
 
 // Permanent scroll-to-top lock on reload & anchor hash cleanup
 if (typeof window !== 'undefined') {
@@ -19,4 +21,3 @@ createRoot(document.getElementById('root')).render(
     <App />
   </React.StrictMode>
 );
-

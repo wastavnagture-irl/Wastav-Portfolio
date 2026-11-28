@@ -1,0 +1,9 @@
+# Pre-existing untracked skill repositories and stale nested folder (kept untouched if present)
+agent-skills/
+agentic-awesome-skills/
+agents/
+antigravity-skills/
+everything-antigravity/
+wastav-portfolio/
+dist/
+node_modules/
